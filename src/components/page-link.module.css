@@ -12,60 +12,50 @@
   white-space: nowrap;
 }
 
-/* the card it grows into, sitting on the chip. hidden once it has shrunk back */
+/* while the card is out it stands in for the chip, which clears so it can't
+   show through the glass. page-link.tsx springs it open and closed */
+.link[data-active] {
+  z-index: 3;
+  background-color: transparent;
+  color: transparent;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+/* sits exactly on the chip until it opens, page-link.tsx sizes and moves it each frame */
 .card {
   --r: 6px;
   position: absolute;
   top: 0;
   left: 0;
   z-index: 3;
-  width: var(--cw, 100%);
-  height: var(--ch, 100%);
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background: var(--fill);
   visibility: hidden;
   pointer-events: none;
-  transition:
-    width var(--spring),
-    height var(--spring),
-    translate var(--spring),
-    --r var(--spring),
-    background-color var(--spring-smooth),
-    box-shadow var(--spring-smooth),
-    visibility 0s linear 446ms;
 }
 
-/* opens up and out a little so the title lands about where the word was */
-.link {
-  --out-x: -8px;
-  --out-y: -6px;
+.link[data-active] .card {
+  will-change: transform, width, height;
 }
 
-.link[data-flip] {
-  --out-x: 8px;
+/* open, the card keeps the hover while the pointer's on it */
+.link[data-open] .card {
+  pointer-events: auto;
 }
 
-.link[data-flip] .card {
-  left: auto;
-  right: 0;
-}
-
-/* a copy of the word, exactly over the one in the text */
+/* a copy of the word that blurs out over the one in the text */
 .word {
   position: absolute;
   top: 0;
   left: 0;
   padding: 0 6px;
   white-space: nowrap;
-  transition:
-    translate var(--spring),
-    opacity var(--spring-smooth),
-    filter var(--spring-smooth);
-}
-
-.link[data-flip] .word {
-  left: auto;
-  right: 0;
+  color: var(--label);
 }
 
 .details {
@@ -74,21 +64,18 @@
   left: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 2px;
   width: max-content;
   max-width: 260px;
   padding: 9px 14px 10px;
+  text-align: center;
   white-space: normal;
   opacity: 0;
-  filter: blur(4px);
-  transition:
-    opacity var(--spring-smooth),
-    filter var(--spring-smooth);
 }
 
-.link[data-flip] .details {
-  left: auto;
-  right: 0;
+.link[data-active] :is(.word, .details) {
+  will-change: transform, opacity, filter;
 }
 
 .title {
@@ -105,96 +92,10 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 1.33;
-  color: var(--label-3);
+  color: var(--label-2);
 }
 
 .hint svg {
   width: 12px;
   height: 12px;
-}
-
-/* open: grow in place, the word blurs out as the title blurs in */
-.link:focus-visible {
-  z-index: 3;
-  outline: none;
-}
-
-.link:focus-visible .card {
-  --r: 12px;
-  width: var(--w);
-  height: var(--h);
-  translate: var(--out-x) var(--out-y);
-  background: var(--bg);
-  box-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 0.1),
-    0 6px 20px rgb(0 0 0 / 0.1);
-  visibility: visible;
-  pointer-events: auto;
-  transition:
-    width var(--spring),
-    height var(--spring),
-    translate var(--spring),
-    --r var(--spring),
-    background-color var(--spring-smooth),
-    box-shadow var(--spring-smooth),
-    visibility 0s;
-}
-
-.link:focus-visible .word {
-  translate: calc(var(--out-x) * -1) calc(var(--out-y) * -1);
-  opacity: 0;
-  filter: blur(4px);
-}
-
-.link:focus-visible .details {
-  opacity: 1;
-  filter: blur(0);
-  transition-delay: 60ms;
-}
-
-@media (hover: hover) {
-  .link:hover {
-    z-index: 3;
-  }
-
-  .link:hover .card {
-    --r: 12px;
-    width: var(--w);
-    height: var(--h);
-    translate: var(--out-x) var(--out-y);
-    background: var(--bg);
-    box-shadow:
-      0 0 0 0.5px rgb(0 0 0 / 0.1),
-      0 6px 20px rgb(0 0 0 / 0.1);
-    visibility: visible;
-    pointer-events: auto;
-    transition:
-      width var(--spring),
-      height var(--spring),
-      translate var(--spring),
-      --r var(--spring),
-      background-color var(--spring-smooth),
-      box-shadow var(--spring-smooth),
-      visibility 0s;
-  }
-
-  .link:hover .word {
-    translate: calc(var(--out-x) * -1) calc(var(--out-y) * -1);
-    opacity: 0;
-    filter: blur(4px);
-  }
-
-  .link:hover .details {
-    opacity: 1;
-    filter: blur(0);
-    transition-delay: 60ms;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .word,
-  .details {
-    transition-duration: 0s !important;
-  }
 }

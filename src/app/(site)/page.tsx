@@ -2,7 +2,8 @@ import { ContactList } from "@/components/contact-list";
 import { HomeMark, HomeNav } from "@/components/home-nav";
 import { List, Row } from "@/components/list";
 import { AllProjects, ProjectCard, ProjectGrid } from "@/components/project-card";
-import { Key, Reveal } from "@/components/reveal";
+import { PageLink } from "@/components/page-link";
+import { Key, Reveal, Unit } from "@/components/reveal";
 import { RevealOnce } from "@/components/reveal-once";
 import { Section } from "@/components/section";
 import { TextLink } from "@/components/text-link";
@@ -39,16 +40,20 @@ export default async function Home() {
             I work on <em>cloud architecture</em> and <em>low‑level systems</em>.
           </Reveal>
         </p>
-        <div className={s.about}>
-          <Reveal tier="body" at={540} step={12}>
-            <p>
-              Here’s a spot for some text that i need to add but i am very lazy
-            </p>
-            <p>
-              And another paragraph here for retention
-            </p>
-          </Reveal>
-        </div>
+        {about && (
+          <div className={s.about}>
+            <Reveal tier="body" at={540} step={12}>
+              <p>
+                Read more about me{" "}
+                <Unit>
+                  <PageLink href="/about" title={about.title}>
+                    here
+                  </PageLink>
+                </Unit>
+              </p>
+            </Reveal>
+          </div>
+        )}
         <RevealOnce />
       </header>
 

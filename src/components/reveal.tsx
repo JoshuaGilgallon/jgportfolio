@@ -11,6 +11,12 @@ export function Key({ children }: { children: ReactNode }) {
   return children;
 }
 
+// reveals what it holds as one word, for something with a box of its own like a page link,
+// so the box blurs in with its text rather than sitting there first
+export function Unit({ children }: { children: ReactNode }) {
+  return children;
+}
+
 type Props = {
   children: ReactNode;
   tier: RevealTier;
@@ -26,9 +32,10 @@ export function Reveal({ children, tier, at, step }: Props) {
   let i = 0;
   let last = at;
 
-  const word = (text: string, key: boolean, n: number) => {
+  const word = (text: ReactNode, key: boolean, n: number) => {
     // stray punctuation, like a full stop after an <em>, rides with the word before
-    const delay = /^\p{P}+$/u.test(text) ? last : (last = at + step * (i++ + (key ? HOLD : 0)));
+    const punctuation = typeof text === "string" && /^\p{P}+$/u.test(text);
+    const delay = punctuation ? last : (last = at + step * (i++ + (key ? HOLD : 0)));
     return (
       <span
         key={n}
@@ -49,6 +56,7 @@ export function Reveal({ children, tier, at, step }: Props) {
       }
       if (!isValidElement<{ children?: ReactNode }>(child)) return child;
       if (child.type === Key) return walk(child.props.children, true);
+      if (child.type === Unit) return word(child.props.children, key, 0);
       const marks = child.type === "em" || child.type === "strong";
       return cloneElement(child as ReactElement<{ children?: ReactNode }>, undefined, walk(child.props.children, key || marks));
     });
