@@ -1,5 +1,11 @@
+/* the tile sits the same distance from the top and left of its row, so in the
+   first row its corner is concentric with the list's: radius = list radius - inset */
 .list {
   --r: var(--r-lg);
+  --tile: 32px;
+  --inset: 12px; /* (row height - tile) / 2 */
+  --gap: 12px;
+  --end: 16px;
   overflow: hidden;
   background: var(--fill);
 }
@@ -12,8 +18,9 @@
   content: "";
   position: absolute;
   top: 0;
-  left: 62px;
-  right: 0;
+  /* from the label to the row's end padding */
+  left: calc(var(--inset) + var(--tile) + var(--gap));
+  right: var(--end);
   height: 1px;
   background: var(--separator);
   transform: scaleY(0.5);
@@ -37,10 +44,10 @@
 .row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--gap);
   width: 100%;
-  min-height: 56px;
-  padding: 0 18px 0 20px;
+  min-height: calc(var(--tile) + var(--inset) * 2);
+  padding: 0 var(--end) 0 var(--inset);
   border: 0;
   background: none;
   text-align: left;
@@ -61,13 +68,14 @@
   outline-offset: -3px;
 }
 
+/* a full squircle: the concentric radius is past half the tile, so the corners meet */
 .tile {
-  --r: calc(30px * 0.2237);
+  --r: calc(var(--r-lg) - var(--inset) / 1.53);
   display: grid;
   place-items: center;
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: var(--tile);
+  height: var(--tile);
   color: #fff;
   background: linear-gradient(180deg, #a1a1a6, #7c7c80);
 }
@@ -89,18 +97,18 @@
 }
 
 .glyph {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
 }
 
 .tile[data-kind="x"] .glyph {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 
 .tile[data-kind="linkedin"] .glyph {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 
 .label {

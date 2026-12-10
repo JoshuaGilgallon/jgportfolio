@@ -1,12 +1,12 @@
 import { ContactList } from "@/components/contact-list";
 import { HomeMark, HomeNav } from "@/components/home-nav";
 import { List, Row } from "@/components/list";
-import { ProjectCard, ProjectGrid } from "@/components/project-card";
+import { AllProjects, ProjectCard, ProjectGrid } from "@/components/project-card";
 import { Key, Reveal } from "@/components/reveal";
 import { RevealOnce } from "@/components/reveal-once";
 import { Section } from "@/components/section";
 import { TextLink } from "@/components/text-link";
-import { getLinks, getPosts, getProjects, getPublications } from "@/lib/content";
+import { getLinks, getPage, getPosts, getProjects, getPublications } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import { homeSections } from "@/lib/sections";
 import s from "./home.module.css";
@@ -14,12 +14,16 @@ import s from "./home.module.css";
 const RECENT_POSTS = 5;
 
 export default async function Home() {
-  const [projects, posts, publications, links] = await Promise.all([
+  const [projects, posts, publications, links, about] = await Promise.all([
     getProjects(),
     getPosts(),
     getPublications(),
     getLinks(),
+    getPage("about"),
   ]);
+
+  // picked in admin, the rest are on /projects
+  const featured = projects.filter((p) => p.featured);
 
   return (
     <>
@@ -50,11 +54,14 @@ export default async function Home() {
 
       {projects.length > 0 && (
         <Section id="projects" title="Projects">
-          <ProjectGrid>
-            {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </ProjectGrid>
+          {featured.length > 0 && (
+            <ProjectGrid>
+              {featured.map((project) => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
+            </ProjectGrid>
+          )}
+          {featured.length < projects.length && <AllProjects />}
         </Section>
       )}
 
@@ -102,7 +109,12 @@ export default async function Home() {
       )}
 
       <HomeNav
-        sections={homeSections({ projects: projects.length, posts: posts.length, links: links.length })}
+        sections={homeSections({
+          projects: projects.length,
+          posts: posts.length,
+          links: links.length,
+          about: !!about,
+        })}
       />
     </>
   );

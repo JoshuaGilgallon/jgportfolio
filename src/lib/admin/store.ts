@@ -12,6 +12,7 @@ export const tables = {
   projects: schema.projects,
   publications: schema.publications,
   links: schema.links,
+  pages: schema.pages,
 };
 
 const text = (maxLength: number) => z.string().trim().max(maxLength, `Keep this under ${maxLength} characters.`);
@@ -21,6 +22,36 @@ const webUrl = z
   .trim()
   .max(2048)
   .refine((v) => v === "" || /^https?:\/\/[^\s]+$/i.test(v), "Use a full URL starting with https://");
+// the site's csp only loads images over https
+const imageUrl = z
+  .string()
+  .trim()
+  .max(2048)
+  .refine((v) => v === "" || /^https:\/\/[^\s]+$/i.test(v), "Use a full image URL starting with https://");
+// languages arrive as one json field from the languages editor
+const languages = z
+  .string()
+  .max(20_000)
+  .transform((v, ctx) => {
+    try {
+      return JSON.parse(v || "[]") as unknown;
+    } catch {
+      ctx.addIssue({ code: "custom", message: "Couldn’t read the languages, try again." });
+      return z.NEVER;
+    }
+  })
+  .pipe(
+    z
+      .array(
+        z.object({
+          name: text(40).min(1, "Each language needs a name."),
+          logoUrl: imageUrl.refine((v) => v !== "", "Each language needs a logo link."),
+          main: z.boolean(),
+        }),
+      )
+      .max(30, "Keep it under 30 languages."),
+  )
+  .transform((v) => JSON.stringify(v));
 const linkUrl = z
   .string()
   .trim()
@@ -55,6 +86,8 @@ const validators = {
     tags: text(200),
     url: webUrl,
     repoUrl: webUrl,
+    logoUrl: imageUrl,
+    featured: flag,
     body: text(200_000),
     published: flag,
   }),
@@ -71,6 +104,13 @@ const validators = {
     label: required(40),
     value: required(200),
     href: linkUrl,
+    published: flag,
+  }),
+  pages: z.object({
+    title: required(200),
+    summary: text(400),
+    languages,
+    body: text(200_000),
     published: flag,
   }),
 } satisfies Record<ContentType, z.ZodType>;
@@ -99,7 +139,11 @@ export async function listEntries(type: ContentType) {
   if (type === "posts") {
     return db.select().from(schema.posts).orderBy(desc(schema.posts.date), desc(schema.posts.id));
   }
-  const ordered = table as typeof schema.projects | typeof schema.publications | typeof schema.links;
+  const ordered = table as
+    | typeof schema.projects
+    | typeof schema.publications
+    | typeof schema.links
+    | typeof schema.pages;
   return db.select().from(ordered).orderBy(asc(ordered.position), desc(ordered.id));
 }
 

@@ -18,6 +18,9 @@ export default async function NewEntryPage({ params }: PageProps<"/admin/[type]/
   await requireAdmin();
   const { type } = await params;
   if (!isContentType(type)) notFound();
+  // set pages are only edited
+  const config = contentTypes[type];
+  if ("fixed" in config && config.fixed) notFound();
 
   return <EntryForm type={type} values={defaultValues(type)} action={saveEntry.bind(null, type, null)} />;
 }

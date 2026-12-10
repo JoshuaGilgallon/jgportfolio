@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LiquidMorph } from "@/lib/liquid-morph";
 import { LiquidSurface } from "@/lib/liquid-surface";
 import { frameOf, type Frame } from "@/lib/morph";
 import { PHONE } from "@/lib/pages";
+import type { NavItem } from "@/lib/sections";
 import { HapticTap } from "./haptic-tap";
 import { ChevronRight } from "./icons";
 import s from "./home-nav.module.css";
@@ -33,7 +35,7 @@ export function HomeMark() {
 }
 
 // floating button that morphs into a bottom sheet on phones
-export function HomeNav({ sections }: { sections: { id: string; label: string }[] }) {
+export function HomeNav({ sections }: { sections: NavItem[] }) {
   const [shown, setShown] = useState(false);
   const [hint, setHint] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -344,12 +346,20 @@ export function HomeNav({ sections }: { sections: { id: string; label: string }[
           <div ref={contentRef} className={s.content}>
             <nav aria-label="Sections">
               <ul className={`${s.list} sq`}>
-                {sections.map(({ id, label }) => (
+                {sections.map(({ id, label, href }) => (
                   <li key={id} className={s.item}>
-                    <a href={`#${id}`} className={s.link} onClick={(e) => go(e, id)}>
-                      {label}
-                      <ChevronRight className={s.chevron} />
-                    </a>
+                    {href ? (
+                      // close first: next keeps home mounted but hidden, an open sheet there locks scrolling
+                      <Link href={href} className={s.link} onClick={() => sheet.current?.close(true)}>
+                        {label}
+                        <ChevronRight className={s.chevron} />
+                      </Link>
+                    ) : (
+                      <a href={`#${id}`} className={s.link} onClick={(e) => go(e, id)}>
+                        {label}
+                        <ChevronRight className={s.chevron} />
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

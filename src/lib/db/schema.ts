@@ -31,6 +31,10 @@ export const projects = sqliteTable("projects", {
   tags: text("tags").notNull().default(""),
   url: text("url").notNull().default(""),
   repoUrl: text("repo_url").notNull().default(""),
+  // link to the card's logo image, drawn in a squircle. empty uses the built in marks
+  logoUrl: text("logo_url").notNull().default(""),
+  // shown on the home page, every published project is on /projects
+  featured: integer("featured", { mode: "boolean" }).notNull().default(false),
   position: integer("position").notNull().default(0),
   published: integer("published", { mode: "boolean" }).notNull().default(false),
   ...timestamps,
@@ -59,7 +63,23 @@ export const links = sqliteTable("links", {
   ...timestamps,
 });
 
+// fixed pages like about, edited in admin but not created or deleted there
+export const pages = sqliteTable("pages", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  summary: text("summary").notNull().default(""),
+  // json [{ name, logoUrl, main }], see PageLanguage
+  languages: text("languages").notNull().default("[]"),
+  body: text("body").notNull().default(""),
+  position: integer("position").notNull().default(0),
+  published: integer("published", { mode: "boolean" }).notNull().default(false),
+  ...timestamps,
+});
+
 export type Post = typeof posts.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type Publication = typeof publications.$inferSelect;
 export type Link = typeof links.$inferSelect;
+export type Page = typeof pages.$inferSelect;
+export type PageLanguage = { name: string; logoUrl: string; main: boolean };

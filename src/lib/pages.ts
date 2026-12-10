@@ -12,11 +12,12 @@ export function pageUrl(link: HTMLAnchorElement): URL | null {
   if (link.hasAttribute("download")) return null;
   const url = new URL(link.href, location.href);
   if (url.origin !== location.origin) return null;
-  return /^\/(?:(?:writing(?:\/[^/.]+)?|projects\/[^/.]+)\/?)?$/.test(url.pathname) ? url : null;
+  return /^\/(?:(?:about|writing(?:\/[^/.]+)?|projects(?:\/[^/.]+)?)\/?)?$/.test(url.pathname) ? url : null;
 }
 
 // home, lists, entries
 export const depthOf = (path: string) => path.split("/").filter(Boolean).length;
 
 // back link target
-export const parentOf = (path: string) => (path.startsWith("/writing/") ? "/writing" : "/");
+export const parentOf = (path: string) =>
+  path.startsWith("/writing/") ? "/writing" : path.startsWith("/projects/") ? "/projects" : "/";

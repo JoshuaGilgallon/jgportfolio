@@ -1,0 +1,90 @@
+.wrap {
+  display: grid;
+  gap: 10px;
+}
+
+.rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* logo, name, link, size, buttons. wraps to two lines when narrow */
+/* concentric with the inputs, 8px in */
+.row {
+  --r: calc(var(--r-sm) + 8px);
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 2fr) 120px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--fill);
+}
+
+.row :is(input, select) {
+  background: var(--bg);
+}
+
+.preview {
+  --r: var(--r-sm);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.preview img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.actions {
+  display: flex;
+  gap: 2px;
+}
+
+.add {
+  --r: var(--r-sm);
+  justify-self: start;
+  padding: 10px 16px;
+  border: 0;
+  background: var(--fill);
+  color: var(--label);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color var(--spring-smooth);
+}
+
+@media (hover: hover) {
+  .add:hover {
+    background: var(--fill-strong);
+  }
+}
+
+.add:active {
+  background: var(--fill-strong);
+}
+
+@media (max-width: 639px) {
+  .row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+
+  .url {
+    grid-column: 1 / -1;
+  }
+
+  .size {
+    grid-column: 2;
+  }
+
+  .actions {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

@@ -1,0 +1,41 @@
+/* main languages large, the rest smaller beside them */
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+  margin-top: clamp(32px, 6vw, 44px);
+}
+
+.main,
+.other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.main {
+  gap: 24px;
+}
+
+.other {
+  gap: 16px;
+}
+
+.languages img {
+  display: block;
+  object-fit: contain;
+}
+
+.main img {
+  width: 48px;
+  height: 48px;
+}
+
+.other img {
+  width: 28px;
+  height: 28px;
+}

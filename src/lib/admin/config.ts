@@ -1,6 +1,6 @@
 // admin content types, shared by server and client
 
-export type FieldType = "text" | "textarea" | "markdown" | "url" | "date" | "toggle" | "select";
+export type FieldType = "text" | "textarea" | "markdown" | "url" | "date" | "toggle" | "select" | "languages";
 
 export type Field = {
   name: string;
@@ -17,6 +17,8 @@ export type ContentTypeConfig = {
   label: string;
   singular: string;
   ordered: boolean;
+  // set pages, edited here but never created or deleted
+  fixed?: boolean;
   fields: Field[];
 };
 
@@ -48,6 +50,19 @@ export const contentTypes = {
       { name: "tags", label: "Stack", type: "text", placeholder: "Rust, eBPF, Linux", hint: "Comma separated." },
       { name: "url", label: "Website", type: "url", placeholder: "https://", half: true },
       { name: "repoUrl", label: "Source", type: "url", placeholder: "https://github.com/…", half: true },
+      {
+        name: "logoUrl",
+        label: "Logo",
+        type: "url",
+        placeholder: "https://…/logo.png",
+        hint: "Link to a square image, shown in a squircle on the card. Leave empty for no logo.",
+      },
+      {
+        name: "featured",
+        label: "Featured",
+        type: "toggle",
+        hint: "Shown on the home page. Every published project is on the Projects page.",
+      },
       {
         name: "body",
         label: "Write-up",
@@ -99,6 +114,24 @@ export const contentTypes = {
         hint: "Email fills this in for you. Leave it empty and the row copies its value instead, which suits Discord.",
       },
       { ...published, label: "Visible", hint: "Shown in the Contact section." },
+    ],
+  },
+  pages: {
+    label: "Pages",
+    singular: "page",
+    ordered: false,
+    fixed: true,
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "summary", label: "Summary", type: "textarea", hint: "Optional. A line under the title." },
+      {
+        name: "languages",
+        label: "Languages",
+        type: "languages",
+        hint: "Logos shown above the text. Main ones show larger. Each needs an https:// image link.",
+      },
+      { name: "body", label: "Body", type: "markdown" },
+      { ...published, hint: "Visible on the site, with a link in the header." },
     ],
   },
 } satisfies Record<string, ContentTypeConfig>;

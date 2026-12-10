@@ -29,7 +29,11 @@ export default async function EditEntryPage({ params }: PageProps<"/admin/[type]
       ? `/writing/${values.slug}`
       : type === "projects" && entry.published
         ? `/projects/${values.slug}`
-        : undefined;
+        : type === "pages" && entry.published
+          ? `/${values.slug}`
+          : undefined;
+  const config = contentTypes[type];
+  const fixed = "fixed" in config && config.fixed;
 
   return (
     <EntryForm
@@ -37,7 +41,8 @@ export default async function EditEntryPage({ params }: PageProps<"/admin/[type]
       type={type}
       values={values}
       action={saveEntry.bind(null, type, id)}
-      onDelete={deleteEntry.bind(null, type, id)}
+      isNew={false}
+      onDelete={fixed ? undefined : deleteEntry.bind(null, type, id)}
       publicHref={publicHref}
     />
   );

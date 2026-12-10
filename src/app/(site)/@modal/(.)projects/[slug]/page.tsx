@@ -9,7 +9,7 @@ export { generateStaticParams } from "../../../projects/[slug]/page";
 export default function ProjectModal({ params }: PageProps<"/projects/[slug]">) {
   return (
     <Modal labelledBy="project-title">
-      <Suspense fallback={<div className={s.pending} />}>
+      <Suspense fallback={<div className={s.pending} data-box />}>
         <ProjectDetail slug={params.then((p) => p.slug)} inModal />
       </Suspense>
     </Modal>

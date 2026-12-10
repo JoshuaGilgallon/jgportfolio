@@ -1,0 +1,28 @@
+.year {
+  margin-top: clamp(40px, 7vw, 56px);
+}
+
+/* the year, then a hairline to the edge */
+.yearTitle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.yearTitle::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--separator);
+}
+
+.empty {
+  margin-top: 48px;
+  color: var(--label-3);
+}

@@ -31,15 +31,19 @@ export default async function ListPage({ params }: PageProps<"/admin/[type]">) {
     date?: Date;
     year?: string;
     venue?: string;
+    slug?: string;
+    featured?: boolean;
   }>;
 
   return (
     <main>
       <div className={s.head}>
         <h1 className={s.title}>{config.label}</h1>
-        <Link href={`/admin/${type}/new`} className={s.primary}>
-          New {config.singular}
-        </Link>
+        {!("fixed" in config && config.fixed) && (
+          <Link href={`/admin/${type}/new`} className={s.primary}>
+            New {config.singular}
+          </Link>
+        )}
       </div>
 
       {rows.length === 0 ? (
@@ -55,12 +59,14 @@ export default async function ListPage({ params }: PageProps<"/admin/[type]">) {
                 ? formatDate(row.date)
                 : type === "links"
                   ? row.value
-                  : [row.venue, row.year].filter(Boolean).join(" · ");
+                  : type === "pages"
+                    ? `/${row.slug}`
+                    : [row.venue, row.year, row.featured && "Featured"].filter(Boolean).join(" · ");
             return (
               <li key={row.id} className={s.item}>
                 <Link href={`/admin/${type}/${row.id}`} className={s.row}>
                   <span className={s.rowTitle}>{title}</span>
-                  {!row.published && <span className={`${s.badge} sq`}>{type === "links" ? "Hidden" : "Draft"}</span>}
+                  {!row.published && <span className={`${s.badge} sq`}>{type === "links" || type === "pages" ? "Hidden" : "Draft"}</span>}
                   {detail && <span className={s.rowMeta}>{detail}</span>}
                 </Link>
                 {config.ordered && (

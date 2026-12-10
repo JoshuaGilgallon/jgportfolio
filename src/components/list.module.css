@@ -12,8 +12,9 @@
   content: "";
   position: absolute;
   top: 0;
+  /* inset to the text on both sides */
   left: 20px;
-  right: 0;
+  right: 20px;
   height: 1px;
   background: var(--separator);
   transform: scaleY(0.5);

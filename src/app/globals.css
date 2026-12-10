@@ -213,6 +213,12 @@ button:disabled > .haptic-tap {
   outline-offset: 2px;
 }
 
+/* focus the project modal moved after a mouse open, until the keyboard tabs (modal.tsx) */
+[data-quiet-focus]:focus-visible,
+dialog[data-quiet] :focus-visible {
+  outline: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -231,6 +237,12 @@ button:disabled > .haptic-tap {
 
 /* #main moves aside for the project pane on wide screens. lib/side-stage.ts sets
    translate on it, rather than transform on a wrapper, so fixed children stay fixed */
+
+/* site pages stack so the footer can sit on the bottom edge of short pages */
+body:has(> [data-site-footer]) {
+  display: flex;
+  flex-direction: column;
+}
 
 /* cards shuffling between rows travel past the edges */
 html[data-shift] body {

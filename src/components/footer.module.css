@@ -1,29 +1,38 @@
+.site {
+  margin-top: auto;
+}
+
+/* a tab that runs off the bottom of the page: hairline top and sides, squircle top corners */
 .footer {
+  --r: var(--r-lg);
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px;
   margin-top: clamp(72px, 11vw, 104px);
-  padding-block: 18px 40px;
-  border-top: 1px solid var(--separator);
+  padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
+  border: 1px solid var(--separator);
+  border-bottom: 0;
+  border-radius: var(--r) var(--r) 0 0;
   font-size: 12px;
   line-height: 1.33337;
   letter-spacing: 0;
   color: var(--label-3);
 }
 
+@supports (corner-shape: superellipse(2)) {
+  .footer {
+    border-radius: calc(var(--r) * 1.53) calc(var(--r) * 1.53) 0 0;
+    corner-shape: superellipse(1.7);
+  }
+}
+
+.footer p {
+  margin: 0;
+}
+
 /* room to clear the floating button */
 @media (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
   :global(html[data-home]) .footer {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
-  }
-}
-
-.link {
-  transition: color var(--spring-smooth);
-}
-
-@media (hover: hover) {
-  .link:hover {
-    color: var(--label);
   }
 }

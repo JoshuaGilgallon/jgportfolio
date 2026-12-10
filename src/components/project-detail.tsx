@@ -5,6 +5,7 @@ import { splitTags } from "@/lib/format";
 import a from "@/app/(site)/article.module.css";
 import { ArrowUpRight } from "./icons";
 import { Markdown } from "./markdown";
+import { ScrollBox } from "./scroll-box";
 
 // shared by the modal and the full page
 export async function ProjectDetail({ slug, inModal = false }: { slug: Promise<string>; inModal?: boolean }) {
@@ -13,10 +14,17 @@ export async function ProjectDetail({ slug, inModal = false }: { slug: Promise<s
 
   const tags = splitTags(project.tags);
   const Heading = inModal ? "h2" : "h1";
+  // body streams in after the header
+  const body = (
+    <Suspense fallback={<div className={a.bodyPending} />}>
+      <Markdown>{project.body}</Markdown>
+    </Suspense>
+  );
 
   return (
     <article>
-      <header>
+      {/* data-box: the centred modal draws the header and body as two squircles, see modal.module.css */}
+      <header data-box={inModal || undefined}>
         <Heading id="project-title" className={`${a.title} ${inModal ? a.flush : ""}`}>
           {project.title}
         </Heading>
@@ -42,14 +50,12 @@ export async function ProjectDetail({ slug, inModal = false }: { slug: Promise<s
           </div>
         )}
       </header>
-      {project.body.trim() && (
-        <div className={a.body}>
-          {/* body streams in after the header */}
-          <Suspense fallback={<div className={a.bodyPending} />}>
-            <Markdown>{project.body}</Markdown>
-          </Suspense>
-        </div>
-      )}
+      {project.body.trim() &&
+        (inModal ? (
+          <ScrollBox className={a.body}>{body}</ScrollBox>
+        ) : (
+          <div className={a.body}>{body}</div>
+        ))}
     </article>
   );
 }

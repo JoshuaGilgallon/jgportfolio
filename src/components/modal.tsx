@@ -26,6 +26,14 @@ const PULL_RADIUS = 24;
 // how much outgoing content scales up
 const BLUR_OUT_SCALE = 1.65;
 
+// the split modal's box radius, as --r in modal.module.css
+const SPLIT_RADIUS = 30;
+
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
 // going back home, browsers put the page where it was when the side pane opened.
 // the page scrolled freely since, so hold it where it is. the restore lands just
 // after popstate, and its scroll event fires before paint.
@@ -38,7 +46,8 @@ if (typeof window !== "undefined") {
   addEventListener(
     "popstate",
     () => {
-      if (performance.now() > sideUntil || location.pathname !== "/") return;
+      // the pages project cards open from
+      if (performance.now() > sideUntil || (location.pathname !== "/" && location.pathname !== "/projects")) return;
       const y = scrollY;
       const hold = () => {
         if (Math.abs(scrollY - y) > 0.5) scrollTo(0, y);
@@ -56,6 +65,31 @@ const subscribeWide = (change: () => void) => {
   return () => query.removeEventListener("change", change);
 };
 
+// focus the modal moves after a mouse open: no ring until the keyboard takes over.
+// escape is a key press, so the browser would otherwise ring the card it returns to.
+// tab, enter or space are someone using the keyboard, so the ring comes back
+function restoreFocus(el: HTMLElement | null | undefined, quiet: boolean) {
+  if (!el) return;
+  if (quiet) {
+    el.dataset.quietFocus = "";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab" || e.key === "Enter" || e.key === " ") off();
+    };
+    // switching window or tab blurs it too but keeps it focused, stay quiet for that
+    const onBlur = () => {
+      if (document.activeElement !== el) off();
+    };
+    const off = () => {
+      delete el.dataset.quietFocus;
+      el.removeEventListener("blur", onBlur);
+      document.removeEventListener("keydown", onKey, true);
+    };
+    el.addEventListener("blur", onBlur);
+    document.addEventListener("keydown", onKey, true);
+  }
+  el.focus({ preventScroll: true });
+}
+
 // project pane that morphs out of its card. native dialog for focus trapping.
 // opens and closes with visibility since next keeps hidden routes mounted.
 // on wide screens it's a side pane instead, beside the column and not modal
@@ -67,6 +101,8 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
   const panelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
+  const topPlateRef = useRef<HTMLDivElement>(null);
+  const bottomPlateRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const closeFn = useRef<(() => void) | null>(null);
@@ -78,16 +114,29 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     const panel = panelRef.current;
     const scroll = scrollRef.current;
     const ghost = ghostRef.current;
+    const topPlate = topPlateRef.current;
+    const bottomPlate = bottomPlateRef.current;
     const rail = railRef.current;
     const closeButton = closeRef.current;
-    if (!dialog || !panel || !scroll || !ghost || !rail || !closeButton) return;
+    if (!dialog || !panel || !scroll || !ghost || !topPlate || !bottomPlate || !rail || !closeButton) return;
 
     const side = wide;
+    // centred modal: header and body are two boxes, the panel only fills in while morphing.
+    // read from the css so the two always agree, again on close in case the window changed
+    const splitNow = () => getComputedStyle(panel).getPropertyValue("--split").trim() === "1";
     const resumed = resume.current;
     resume.current = false;
 
     // restore focus manually, the built in one scrolls the page
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // opened with the mouse: keep rings off until the keyboard tabs. a card still quiet
+    // from the last close counts as the mouse too, clicking it again doesn't refocus it
+    const quiet = !opener?.matches(":focus-visible") || opener.hasAttribute("data-quiet-focus");
+    dialog.toggleAttribute("data-quiet", quiet);
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key === "Tab") delete dialog.dataset.quiet;
+    };
+    document.addEventListener("keydown", onTab, true);
     opener?.blur();
     // show() keeps the page usable beside the pane
     if (side) dialog.dataset.side = "";
@@ -96,9 +145,12 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       if (side) dialog.show();
       else dialog.showModal();
     }
+    let split = splitNow();
     // next reuses a recent project's hidden dom, and safari brings back its
     // old scroll position with it. a crossed breakpoint keeps its place
-    if (!resumed) scroll.scrollTop = 0;
+    // the split modal's body scrolls on its own
+    const scrollers = () => [scroll, ...scroll.querySelectorAll<HTMLElement>("[data-scroller]")];
+    if (!resumed) for (const el of scrollers()) el.scrollTop = 0;
 
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let closing = false;
@@ -159,12 +211,25 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       return null;
     };
 
+    // split: where the gap between the header and body boxes sits, from the panel's top
+    let cut = { at: Infinity, gap: 0 };
+    const measureCut = () => {
+      const head = scroll.querySelector("header[data-box]");
+      const body = scroll.querySelector("[data-scroll-box]");
+      if (!split || !head || !body) return { at: Infinity, gap: 0 };
+      const top = scroll.getBoundingClientRect().top;
+      const end = head.getBoundingClientRect().bottom - top;
+      const start = body.getBoundingClientRect().top - top;
+      return { at: (end + start) / 2, gap: start - end };
+    };
+
     const restFrame = (): Frame => {
       const panelStyle = panel.style.cssText;
       const scrollStyle = scroll.style.cssText;
       panel.style.cssText = "";
       scroll.style.cssText = "";
       const frame = frameOf(panel.getBoundingClientRect(), radiusOf(panel));
+      cut = measureCut();
       panel.style.cssText = panelStyle;
       scroll.style.cssText = scrollStyle;
       return frame;
@@ -261,6 +326,8 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       const unlisten = listenSide();
       raise();
       const unwatch = watchFooter(raise);
+      // split: the body scrolls on its own, so it takes focus for the keyboard
+      if (split) scroll.querySelector<HTMLElement>("[data-scroller]")?.focus({ preventScroll: true });
       closeFn.current = () => {
         if (closing) return;
         closing = true;
@@ -272,6 +339,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       };
       return () => {
         closeFn.current = null;
+        document.removeEventListener("keydown", onTab, true);
         unlisten();
         unwatch();
         if (matchMedia(WIDE).matches !== side) resume.current = true;
@@ -282,7 +350,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
         dialog.close();
         delete dialog.dataset.side;
         dropVeil();
-        opener?.focus({ preventScroll: true });
+        restoreFocus(opener, quiet);
       };
     }
 
@@ -313,7 +381,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       copy.style.cssText = `width:${card.offsetWidth}px;height:${card.offsetHeight}px;background:transparent`;
       ghost.append(copy);
       ghostWidth = card.offsetWidth;
-      ghostPlus = copy.querySelector<HTMLElement>("[aria-hidden]");
+      ghostPlus = copy.querySelector<HTMLElement>("[data-plus]");
       fromColor = rgb(card, [245, 245, 247]);
     };
 
@@ -330,7 +398,8 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       source = sourceFrame(rest);
       morph.setEnds(source, rest);
     };
-    toColor = rgb(panel, toColor);
+    // a split panel is transparent at rest, so take the boxes' colour
+    toColor = rgb((split && scroll.querySelector("[data-box]")) || panel, toColor);
 
     // where the rail sits, measured only when it can have changed so drawing
     // doesn't force a layout every frame. the scroll box keeps restSize while
@@ -351,11 +420,24 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       panel.style.cssText =
         `position:fixed;left:0;top:0;margin:0;max-height:none;` +
         `width:${f.w}px;height:${f.h}px;transform:translate3d(${f.cx - f.w / 2}px,${f.cy - f.h / 2}px,0);` +
-        `--r:${f.r}px;--lift:${p};background-color:rgb(${mix})` +
+        // split: the plates are the fill, and a shadow couldn't follow the gap
+        (split ? `--r:${f.r}px;--lift:0;background-color:transparent` : `--r:${f.r}px;--lift:${p};background-color:rgb(${mix})`) +
         (card ? "" : `;opacity:${Math.min(1, p * 1.5)}`);
       scroll.style.cssText =
         `flex:none;width:${restSize.w}px;height:${restSize.h}px;` +
         `opacity:${morph.targetOpacity};filter:${blur(morph.targetBlur)}`;
+      if (split) {
+        // one shape that parts in two as the content comes into focus: the gap and the
+        // inner corners grow together, landing on the boxes' own
+        const apart = smoothstep(0, 1, 1 - morph.targetBlur);
+        const half = (cut.gap * apart) / 2;
+        // exact, so they land on the boxes' edges. overlapped by a pixel while joined, no seam
+        const top = Math.min(f.h, cut.at - half + Math.max(0, 1 - 2 * half));
+        const bottom = cut.at + half;
+        const corner = `--ri:${SPLIT_RADIUS * apart}px;background-color:rgb(${mix})`;
+        topPlate.style.cssText = `height:${top}px;${corner}`;
+        bottomPlate.style.cssText = `top:${bottom}px;height:${Math.max(0, f.h - bottom)}px;${corner}`;
+      }
       ghost.style.cssText =
         `opacity:${morph.sourceOpacity};filter:${blur(morph.sourceBlur)};` +
         `transform:scale(${Math.min(BLUR_OUT_SCALE, Math.max(1, f.w / ghostWidth))})`;
@@ -376,12 +458,19 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       setVeil(p * veilScale);
     };
 
+    // split: the body scrolls on its own, so it takes focus for the keyboard
+    const focusBody = () => {
+      if (split) scroll.querySelector<HTMLElement>("[data-scroller]")?.focus({ preventScroll: true });
+    };
+
     const settle = () => {
       staleRail();
       panel.style.cssText = "";
       scroll.style.cssText = "";
       ghost.style.cssText = "";
       ghost.replaceChildren();
+      topPlate.style.cssText = "";
+      bottomPlate.style.cssText = "";
       rail.style.cssText = "";
       closeButton.style.opacity = "";
       setVeil(1);
@@ -412,7 +501,11 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       morph.update(dt);
       draw();
       if (closing && !redirected && landed()) return finish();
-      if (!closing && (opened() || !morph.animating)) return settle();
+      if (!closing && (opened() || !morph.animating)) {
+        settle();
+        focusBody();
+        return;
+      }
       frame = requestAnimationFrame(tick);
     };
 
@@ -433,7 +526,14 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     });
     resize.observe(scroll.firstElementChild ?? scroll);
     // content streaming in mid flight, caught before the next draw
-    const mutations = new MutationObserver(staleRail);
+    // split: the boxes share a fixed height mid flight, so new content may not resize anything
+    const mutations = new MutationObserver(() => {
+      staleRail();
+      if (!split || !("morphing" in dialog.dataset) || closing) return;
+      rest = restFrame();
+      restSize = { w: rest.w, h: rest.h };
+      aim();
+    });
     mutations.observe(scroll, { childList: true, subtree: true, characterData: true });
     scroll.addEventListener("scroll", staleRail, { passive: true });
 
@@ -479,6 +579,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     const close = (fling?: { dy: number; v: number }) => {
       if (closing) return;
       closing = true;
+      split = splitNow();
       cancelAnimationFrame(pullFrame);
       // flying to a card that's far off screen looks wrong, sink away where it is
       if (side && !projectsInView()) {
@@ -541,7 +642,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       const dy = t.clientY - pull.y;
       if (!pull.engaged) {
         // only downward drags from the top, the rest scrolls
-        if (scroll.scrollTop > 0 || dy <= 0 || Math.abs(dx) > Math.abs(dy)) {
+        if (scrollers().some((el) => el.scrollTop > 0) || dy <= 0 || Math.abs(dx) > Math.abs(dy)) {
           if (Math.hypot(dx, dy) > 8) pull = null;
           return;
         }
@@ -617,6 +718,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
 
     return () => {
       closeFn.current = null;
+      document.removeEventListener("keydown", onTab, true);
       cancelAnimationFrame(frame);
       cancelAnimationFrame(pullFrame);
       scroll.removeEventListener("touchstart", onTouchStart);
@@ -652,7 +754,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       dropVeil();
       if (card) card.style.visibility = "";
       // after a switch the opener is the previous project's card
-      (side ? (card ?? opener) : opener)?.focus({ preventScroll: true });
+      restoreFocus(side ? (card ?? opener) : opener, quiet);
     };
   }, [router, wide]);
 
@@ -675,6 +777,8 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       onClick={(e) => e.target === e.currentTarget && close()}
     >
       <div ref={panelRef} className={`${s.panel} sq`}>
+        <div ref={topPlateRef} className={s.plate} />
+        <div ref={bottomPlateRef} className={s.plate} />
         <div ref={ghostRef} className={s.ghost} aria-hidden inert />
         <div ref={scrollRef} className={s.scroll}>
           <div>{children}</div>

@@ -29,7 +29,7 @@ export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
     <>
       <div className={a.header}>
         <span className={a.back}>
-          <TextLink href="/#projects" back>
+          <TextLink href="/projects" back>
             Projects
           </TextLink>
         </span>

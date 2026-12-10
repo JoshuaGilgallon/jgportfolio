@@ -10,6 +10,8 @@ export const tags = {
   projects: "projects",
   publications: "publications",
   links: "links",
+  // matches the admin type, saves call updateTag(type)
+  pages: "pages",
 } as const;
 
 export async function getPosts() {
@@ -84,4 +86,16 @@ export async function getLinks() {
     .from(schema.links)
     .where(eq(schema.links.published, true))
     .orderBy(asc(schema.links.position), asc(schema.links.id));
+}
+
+export async function getPage(slug: string) {
+  "use cache";
+  cacheLife("content");
+  cacheTag(tags.pages);
+  const [page] = await db
+    .select()
+    .from(schema.pages)
+    .where(and(eq(schema.pages.slug, slug), eq(schema.pages.published, true)))
+    .limit(1);
+  return page ?? null;
 }

@@ -1,5 +1,4 @@
 import { cacheLife } from "next/cache";
-import Link from "next/link";
 import { site } from "@/lib/site";
 import s from "./footer.module.css";
 
@@ -11,14 +10,12 @@ async function Year() {
 
 export function Footer() {
   return (
-    <footer className="page" data-site-footer>
+    // margin-top auto pins it to the bottom on short pages (globals.css)
+    <footer className={`page ${s.site}`} data-site-footer>
       <div className={s.footer}>
         <p>
           © <Year /> {site.fullName}
         </p>
-        <Link href="/feed.xml" className={s.link}>
-          RSS
-        </Link>
       </div>
     </footer>
   );

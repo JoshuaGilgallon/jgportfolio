@@ -55,6 +55,11 @@
   outline: none;
 }
 
+/* the body's scroller takes focus for the keyboard, no ring */
+.scroll [data-scroller]:focus {
+  outline: none;
+}
+
 /* clear the close button */
 .scroll :is(h1, h2):first-of-type {
   padding-right: 40px;
@@ -70,6 +75,132 @@
 
 .dialog[data-morphing] :is(.panel, .scroll, .ghost) {
   will-change: transform, opacity, filter;
+}
+
+/* fills for the split modal while it morphs, see below and modal.tsx */
+.plate {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* centred modal only: the header and body are two squircles with the backdrop
+   showing between them. the header stays put and the body scrolls on its own.
+   at rest the panel is transparent and the boxes are the fill. while it morphs the
+   boxes go clear and two plates behind the content draw it instead, starting as one
+   shape and parting as the content comes into focus (modal.tsx).
+   the panel's shadow can't follow the gap, so there's none.
+   keep the query in step with PHONE in lib/pages.ts */
+@media not ((max-width: 600px) or ((pointer: coarse) and (max-height: 500px))) {
+  .dialog:not([data-side]) .panel {
+    --split: 1; /* modal.tsx reads this */
+    --lift: 0;
+    background: transparent;
+  }
+
+  /* header and body share the height, the body gives way and scrolls */
+  .dialog:not([data-side]) :is(.scroll, .scroll > div, .scroll article) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .dialog:not([data-side]) .scroll {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .dialog:not([data-side]) [data-box] {
+    --r: 30px; /* same as .panel, so the outer corners meet its clip */
+    flex: none;
+    border-radius: var(--r);
+    background: var(--bg);
+  }
+
+  .dialog[data-morphing]:not([data-side]) [data-box] {
+    background: transparent;
+  }
+
+  /* even all round, with the title measured from its cap height so the space
+     above it reads the same as the space below */
+  .dialog:not([data-side]) header[data-box] {
+    padding: var(--gutter);
+  }
+
+  .dialog:not([data-side]) header[data-box] > :first-child {
+    text-box: trim-start cap alphabetic;
+  }
+
+  /* with no links, the meta line ends it: trim its items to the baseline to match */
+  .dialog:not([data-side]) header[data-box] > p:last-child > * {
+    text-box: trim-end cap alphabetic;
+  }
+
+  /* concentric with the box's corner: corner radius less the button's */
+  .dialog:not([data-side]) .close {
+    top: calc(30px * 1.53 - 18px);
+    right: calc(30px * 1.53 - 18px);
+  }
+
+  /* the gap replaces the divider */
+  .dialog:not([data-side]) [data-scroll-box] {
+    position: relative;
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: 12px;
+    padding: 0;
+    border-top: 0;
+    overflow: hidden;
+    --scrollbar-top: 20px;
+    --scrollbar-bottom: 20px;
+  }
+
+  .dialog:not([data-side]) [data-scroller] {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    padding: clamp(32px, 6vw, 44px) var(--gutter) clamp(40px, 7vw, 64px);
+  }
+
+  .dialog:not([data-side]) [data-scroller]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dialog[data-morphing]:not([data-side]) .plate {
+    display: block;
+  }
+
+  .plate:first-child {
+    border-radius: 0 0 var(--ri) var(--ri);
+  }
+
+  .plate + .plate {
+    border-radius: var(--ri) var(--ri) 0 0;
+  }
+
+  @supports (corner-shape: superellipse(2)) {
+    .dialog:not([data-side]) [data-box] {
+      border-radius: calc(var(--r) * 1.53);
+      corner-shape: superellipse(1.7);
+    }
+
+    .plate:first-child {
+      border-radius: 0 0 calc(var(--ri) * 1.53) calc(var(--ri) * 1.53);
+      corner-shape: superellipse(1.7);
+    }
+
+    .plate + .plate {
+      border-radius: calc(var(--ri) * 1.53) calc(var(--ri) * 1.53) 0 0;
+      corner-shape: superellipse(1.7);
+    }
+  }
 }
 
 /* full screen on phones */

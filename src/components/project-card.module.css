@@ -14,7 +14,8 @@
   min-height: 196px;
   padding: 22px 20px 20px 24px;
   background: var(--fill);
-  transition: background-color var(--spring-smooth);
+  /* hover is colour only. leaving is a little slower than arriving */
+  transition: background-color var(--spring-focus);
 }
 
 /* out in the side pane */
@@ -25,16 +26,46 @@
 .card[data-hover],
 .card:active {
   background: var(--fill-hover);
+  transition: background-color var(--spring-smooth);
 }
 
 @media (hover: hover) {
   .card:hover {
     background: var(--fill-hover);
+    transition: background-color var(--spring-smooth);
   }
 }
 
+/* logo: grey at rest, its colour fades in with the card */
+.card [data-logo] img {
+  transition: filter var(--spring-focus);
+}
+
+.card[data-hover] [data-logo] img,
+.card:active [data-logo] img {
+  filter: grayscale(0);
+  transition: filter var(--spring-smooth);
+}
+
+@media (hover: hover) {
+  .card:hover [data-logo] img {
+    filter: grayscale(0);
+    transition: filter var(--spring-smooth);
+  }
+}
+
+/* keeps the logo's height without one, so titles line up across a row */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-bottom: 18px;
+}
+
 .year {
-  margin-bottom: 30px;
+  margin-left: auto;
+  padding-right: 4px;
   font-size: 12px;
   line-height: 20px;
   color: var(--label-3);
@@ -47,7 +78,7 @@
     min-height: 0;
   }
 
-  .year {
+  .top {
     margin-bottom: 14px;
   }
 }
@@ -94,9 +125,8 @@
   background: var(--fill-strong);
   color: var(--label);
   transition:
-    background-color var(--spring-smooth),
-    color var(--spring-smooth),
-    transform var(--spring);
+    background-color var(--spring-focus),
+    color var(--spring-focus);
 }
 
 .plus svg {
@@ -107,13 +137,53 @@
 .card[data-hover] .plus {
   background: var(--label);
   color: var(--bg);
-  transform: scale(1.06);
+  transition:
+    background-color var(--spring-smooth),
+    color var(--spring-smooth);
 }
 
 @media (hover: hover) {
   .card:hover .plus {
     background: var(--label);
     color: var(--bg);
-    transform: scale(1.06);
+    transition:
+      background-color var(--spring-smooth),
+      color var(--spring-smooth);
   }
+}
+
+/* a full width row under the grid, in the cards' colours */
+.all {
+  --r: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 0 20px;
+  background: var(--fill);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition: background-color var(--spring-focus);
+}
+
+.all:active {
+  background: var(--fill-hover);
+  transition: background-color var(--spring-smooth);
+}
+
+@media (hover: hover) {
+  .all:hover {
+    background: var(--fill-hover);
+    transition: background-color var(--spring-smooth);
+  }
+}
+
+.allChevron {
+  width: 18px;
+  height: 18px;
+  margin-right: -6px;
+  color: var(--label-3);
 }

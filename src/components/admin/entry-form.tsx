@@ -6,6 +6,7 @@ import { startTransition, useActionState, useEffect, useState } from "react";
 import { contentTypes, type ContentType, type EntryValues, type Field, type SaveState } from "@/lib/admin/config";
 import { HapticTap } from "@/components/haptic-tap";
 import { ArrowUpRight, ChevronLeft } from "@/components/icons";
+import { LanguagesField } from "./languages-field";
 import s from "./admin.module.css";
 
 const Preview = dynamic(() => import("./preview").then((m) => m.Preview), {
@@ -18,11 +19,12 @@ type Props = {
   action: (state: SaveState, formData: FormData) => Promise<SaveState>;
   onDelete?: () => Promise<void>;
   publicHref?: string;
+  // set pages are edited with no delete, so this can't come from onDelete
+  isNew?: boolean;
 };
 
-export function EntryForm({ type, values, action, onDelete, publicHref }: Props) {
+export function EntryForm({ type, values, action, onDelete, publicHref, isNew = !onDelete }: Props) {
   const config = contentTypes[type];
-  const isNew = !onDelete;
   // dirty when there are edits newer than the last save
   const [version, setVersion] = useState(0);
   const [state, formAction, pending] = useActionState<SaveState & { version?: number }, FormData>(
@@ -32,6 +34,7 @@ export function EntryForm({ type, values, action, onDelete, publicHref }: Props)
     }),
     {},
   );
+  const bump = () => setVersion((v) => v + 1);
   const savedVersion = state.ok ? (state.version ?? 0) : 0;
   const dirty = version > savedVersion;
   const showSaved = !!state.savedAt && !dirty;
@@ -69,7 +72,7 @@ export function EntryForm({ type, values, action, onDelete, publicHref }: Props)
           data.set("__version", String(version));
           startTransition(() => formAction(data));
         }}
-        onChange={() => setVersion((v) => v + 1)}
+        onChange={() => bump()}
         className={s.form}
         noValidate
       >
@@ -80,6 +83,7 @@ export function EntryForm({ type, values, action, onDelete, publicHref }: Props)
               field={field}
               defaultValue={values[field.name]}
               error={state.fieldErrors?.[field.name]}
+              onEdit={bump}
             />
           ))}
         </div>
@@ -111,7 +115,18 @@ export function EntryForm({ type, values, action, onDelete, publicHref }: Props)
   );
 }
 
-function FieldControl({ field, defaultValue, error }: { field: Field; defaultValue?: string | boolean; error?: string }) {
+function FieldControl({
+  field,
+  defaultValue,
+  error,
+  onEdit,
+}: {
+  field: Field;
+  defaultValue?: string | boolean;
+  error?: string;
+  // for edits that don't fire a change event, like adding a row
+  onEdit: () => void;
+}) {
   const id = `f-${field.name}`;
   const describedBy = [field.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   const common = {
@@ -154,7 +169,9 @@ function FieldControl({ field, defaultValue, error }: { field: Field; defaultVal
       <label htmlFor={id} className={s.label}>
         {field.label}
       </label>
-      {field.type === "markdown" ? (
+      {field.type === "languages" ? (
+        <LanguagesField {...common} defaultValue={str} onEdit={onEdit} />
+      ) : field.type === "markdown" ? (
         <MarkdownField {...common} defaultValue={str} />
       ) : field.type === "textarea" ? (
         <textarea {...common} defaultValue={str} rows={2} className={`${s.input} ${s.textarea} sq`} />

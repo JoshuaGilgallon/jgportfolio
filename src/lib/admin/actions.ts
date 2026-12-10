@@ -6,13 +6,15 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
-import { contentTypeKeys, type ContentType, type SaveState } from "./config";
+import { contentTypeKeys, contentTypes, type ContentType, type SaveState } from "./config";
 import { nextPosition, parseEntry, tables } from "./store";
 
 // server actions are public, so check the session and validate every arg
 
 const typeSchema = z.enum(contentTypeKeys as [ContentType, ...ContentType[]]);
 const idSchema = z.number().int().positive();
+
+const isFixed = (type: ContentType) => "fixed" in contentTypes[type] && contentTypes[type].fixed === true;
 
 function isUniqueViolation(error: unknown) {
   const text = String((error as { cause?: unknown })?.cause ?? error);
@@ -28,6 +30,9 @@ export async function saveEntry(
   await requireAdmin();
   const type = typeSchema.parse(rawType);
   const id = rawId === null ? null : idSchema.parse(rawId);
+
+  // set pages can't be created here
+  if (id === null && isFixed(type)) return { error: "This page can’t be created here." };
 
   const parsed = parseEntry(type, formData);
   if (!parsed.data) return { fieldErrors: parsed.fieldErrors, error: "Check the highlighted fields." };
@@ -68,6 +73,7 @@ export async function deleteEntry(rawType: ContentType, rawId: number) {
   await requireAdmin();
   const type = typeSchema.parse(rawType);
   const id = idSchema.parse(rawId);
+  if (isFixed(type)) throw new Error("Set pages can’t be deleted.");
   const table = tables[type];
   await db.delete(table).where(eq(table.id, id));
   updateTag(type);
@@ -76,7 +82,7 @@ export async function deleteEntry(rawType: ContentType, rawId: number) {
 
 export async function moveEntry(rawType: ContentType, rawId: number, direction: "up" | "down") {
   await requireAdmin();
-  const type = typeSchema.exclude(["posts"]).parse(rawType);
+  const type = typeSchema.exclude(["posts", "pages"]).parse(rawType);
   const id = idSchema.parse(rawId);
   z.enum(["up", "down"]).parse(direction);
 
