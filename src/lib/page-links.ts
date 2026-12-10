@@ -1,7 +1,8 @@
 import { defaultUrlTransform } from "react-markdown";
 
 // markdown links to pages on this site: [word](page:/projects/slab).
-// they render as a chip that expands to the page's title (components/page-link.tsx)
+// they render as a chip that expands to the page's title (components/page-link.tsx).
+// they open a new tab, unless flagged to stay in this one: [word](page:/projects/slab?same-tab)
 
 const PREFIX = "page:";
 
@@ -11,6 +12,12 @@ export function pagePath(href: string | undefined): string | null {
   const path = href.slice(PREFIX.length).trim().replace(/[?#].*$/, "").replace(/\/+$/, "");
   if (!/^\/?[a-z0-9/-]*$/i.test(path)) return null;
   return path.startsWith("/") ? path || "/" : `/${path}`;
+}
+
+// true for a page link flagged to open in the same tab
+export function sameTab(href: string | undefined) {
+  const query = href?.match(/\?([^#]*)/)?.[1] ?? "";
+  return query.split("&").some((flag) => flag.trim() === "same-tab");
 }
 
 // react-markdown drops unknown protocols, so let page: through

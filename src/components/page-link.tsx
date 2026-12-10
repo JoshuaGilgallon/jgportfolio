@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { MorphAnimation, type Frame } from "@/lib/morph";
-import { ArrowUpRight } from "./icons";
+import { ArrowUpRight, ChevronRight } from "./icons";
 import s from "./page-link.module.css";
 
 // the chip's fill, then what the card lands on: a frosted grey like the project cards,
@@ -25,8 +26,19 @@ const blur = (amount: number) => (amount * MAX_BLUR < 0.3 ? "none" : `blur(${amo
 
 // a word in markdown that links to a page on the site. on hover it opens into a small card
 // with the page's title, centred on the word: the same springs as a project card opening
-// (lib/morph.ts), the word blurring out as the title blurs in. it opens in a new tab
-export function PageLink({ href, title, children }: { href: string; title: string; children: React.ReactNode }) {
+// (lib/morph.ts), the word blurring out as the title blurs in. it opens a new tab, or with
+// newTab off it navigates here like any link, sliding on phones (page-transitions.tsx)
+export function PageLink({
+  href,
+  title,
+  newTab = true,
+  children,
+}: {
+  href: string;
+  title: string;
+  newTab?: boolean;
+  children: React.ReactNode;
+}) {
   const link = useRef<HTMLAnchorElement>(null);
   const card = useRef<HTMLSpanElement>(null);
   const word = useRef<HTMLSpanElement>(null);
@@ -130,11 +142,10 @@ export function PageLink({ href, title, children }: { href: string; title: strin
   };
 
   return (
-    <a
+    <Link
       ref={link}
       href={href}
-      target="_blank"
-      rel="noopener"
+      {...(newTab && { target: "_blank", rel: "noopener" })}
       className={`${s.link} sq`}
       onPointerEnter={(e) => e.pointerType !== "touch" && open()}
       onPointerLeave={(e) => e.pointerType !== "touch" && !e.currentTarget.matches(":focus-visible") && close()}
@@ -142,7 +153,10 @@ export function PageLink({ href, title, children }: { href: string; title: strin
       onBlur={(e) => !e.currentTarget.matches(":hover") && close()}
     >
       {children}
-      <span className="visually-hidden">: {title}, opens in a new tab</span>
+      <span className="visually-hidden">
+        : {title}
+        {newTab && ", opens in a new tab"}
+      </span>
       <span ref={card} className={`${s.card} sq`} aria-hidden>
         <span ref={word} className={s.word}>
           {children}
@@ -150,10 +164,18 @@ export function PageLink({ href, title, children }: { href: string; title: strin
         <span ref={details} className={s.details}>
           <span className={s.title}>{title}</span>
           <span className={s.hint}>
-            Open in new tab <ArrowUpRight />
+            {newTab ? (
+              <>
+                Open in new tab <ArrowUpRight />
+              </>
+            ) : (
+              <>
+                Open <ChevronRight />
+              </>
+            )}
           </span>
         </span>
       </span>
-    </a>
+    </Link>
   );
 }

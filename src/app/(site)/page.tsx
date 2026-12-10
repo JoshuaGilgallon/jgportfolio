@@ -46,7 +46,7 @@ export default async function Home() {
               <p>
                 Read more about me{" "}
                 <Unit>
-                  <PageLink href="/about" title={about.title}>
+                  <PageLink href="/about" title={about.title} newTab={false}>
                     here
                   </PageLink>
                 </Unit>

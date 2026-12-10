@@ -2,7 +2,7 @@
 
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { pagePath, urlTransform } from "@/lib/page-links";
+import { pagePath, sameTab, urlTransform } from "@/lib/page-links";
 import { PageLink } from "../page-link";
 import prose from "../prose.module.css";
 
@@ -18,7 +18,7 @@ export function Preview({ markdown }: { markdown: string }) {
             const path = pagePath(href);
             if (!path) return <a href={href} {...props}>{children}</a>;
             return (
-              <PageLink href={path} title={path}>
+              <PageLink href={path} title={path} newTab={!sameTab(href)}>
                 {children}
               </PageLink>
             );

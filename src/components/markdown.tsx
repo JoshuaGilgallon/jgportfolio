@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { MarkdownAsync } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { tags } from "@/lib/content";
-import { pagePath, pagePaths, urlTransform } from "@/lib/page-links";
+import { pagePath, sameTab, pagePaths, urlTransform } from "@/lib/page-links";
 import { pageTitles } from "@/lib/page-titles";
 import { PageLink } from "./page-link";
 import s from "./prose.module.css";
@@ -47,7 +47,13 @@ export async function Markdown({ children }: { children: string }) {
             if (!path) return <a href={href} {...props}>{children}</a>;
             const title = titles.get(path);
             // no such published page, keep the word without a dead link
-            return title ? <PageLink href={path} title={title}>{children}</PageLink> : <>{children}</>;
+            return title ? (
+              <PageLink href={path} title={title} newTab={!sameTab(href)}>
+                {children}
+              </PageLink>
+            ) : (
+              <>{children}</>
+            );
           },
         }}
       >

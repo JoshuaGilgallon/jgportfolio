@@ -45,8 +45,8 @@ export function PageTransitions() {
       entries.set(key, scrollY);
       if (leaving) pages.set(key.split("#")[0], scrollY);
     };
-    // these are animated by the modal
-    const panes = new Set<string>();
+    // these are animated by the modal: each pane and the page it opened over
+    const panes = new Map<string, string>();
     const replayed = new WeakSet<Event>();
     let active: ViewTransition | null = null;
     // drops overtaken navigations
@@ -104,7 +104,7 @@ export function PageTransitions() {
       const url = link && pageUrl(link);
       if (!link || !url) return;
       if (link.hasAttribute("data-morph-source")) {
-        panes.add(url.pathname);
+        panes.set(url.pathname, location.pathname);
         return;
       }
       if (link.closest("dialog")) return;
@@ -141,7 +141,7 @@ export function PageTransitions() {
       shown.current = to;
 
       // modal open/close, don't move the page
-      if ((fromPath === "/" && panes.has(path)) || (path === "/" && panes.has(fromPath))) return;
+      if (panes.get(path) === fromPath || panes.get(fromPath) === path) return;
 
       remember(from, path !== fromPath);
       const arrive = () => {
