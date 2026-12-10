@@ -18,6 +18,10 @@
   filter: grayscale(1);
 }
 
+.logo[data-colour] img {
+  filter: none;
+}
+
 /* a hairline so light logos keep their edge */
 .logo::after {
   content: "";

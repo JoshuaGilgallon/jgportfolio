@@ -5,6 +5,7 @@ import { splitTags } from "@/lib/format";
 import a from "@/app/(site)/article.module.css";
 import { ArrowUpRight } from "./icons";
 import { Markdown } from "./markdown";
+import { ProjectLogo } from "./project-logo";
 import { ScrollBox } from "./scroll-box";
 
 // shared by the modal and the full page
@@ -24,10 +25,16 @@ export async function ProjectDetail({ slug, inModal = false }: { slug: Promise<s
   return (
     <article>
       {/* data-box: the centred modal draws the header and body as two squircles, see modal.module.css */}
-      <header data-box={inModal || undefined}>
-        <Heading id="project-title" className={`${a.title} ${inModal ? a.flush : ""}`}>
+      {/* a logo sits left of the title. it comes after the title in the markup
+          so the title stays the header's first child (modal.module.css trims it) */}
+      <header
+        data-box={inModal || undefined}
+        className={project.logoUrl ? `${a.withLogo} ${inModal ? "" : a.logoSpace}` : undefined}
+      >
+        <Heading id="project-title" className={`${a.title} ${inModal || project.logoUrl ? a.flush : ""}`}>
           {project.title}
         </Heading>
+        {project.logoUrl && <ProjectLogo src={project.logoUrl} colour />}
         {project.summary && <p className={a.summary}>{project.summary}</p>}
         {(project.year || tags.length > 0) && (
           <p className={a.meta}>

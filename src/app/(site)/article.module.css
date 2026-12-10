@@ -101,6 +101,37 @@
   min-height: 60vh;
 }
 
+/* logo left of the title, only the title moves over */
+.withLogo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+.withLogo > * {
+  grid-column: 1 / -1;
+}
+
+/* centred on the title, which is one 44px line at full size */
+.withLogo > :first-child,
+.withLogo > [data-logo] {
+  grid-row: 1;
+  align-self: center;
+}
+
+.withLogo > :first-child {
+  grid-column: 2;
+}
+
+.withLogo > [data-logo] {
+  grid-column: 1;
+}
+
+/* the title's space above moves to the header, so the logo centres on the title alone */
+.logoSpace {
+  margin-top: clamp(40px, 8vw, 64px);
+}
+
 /* title at the top of the modal */
 .flush {
   margin-top: 0;
