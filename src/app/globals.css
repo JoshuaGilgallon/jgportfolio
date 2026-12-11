@@ -56,13 +56,6 @@
   inherits: false;
 }
 
-/* the backdrop's tint on the root, see below. inherited, every change restyled the
-   whole document while a modal opened or closed */
-@property --gutter-veil {
-  syntax: "*";
-  inherits: false;
-}
-
 /* squircles, falls back to normal radius */
 
 .sq {
@@ -112,9 +105,10 @@ html:has(dialog[open]:not([data-side])) {
 
 /* not for the home sheet, ios safari may tint its bars with this */
 html:has(dialog[open]:not([data-home-nav], [data-side])) {
-  /* tint the scrollbar gutter along with the backdrop.
-     modal.tsx skips --gutter-veil writes that don't change this colour, keep its maths in step */
-  background: color-mix(in srgb, rgb(210 210 215) calc(var(--gutter-veil, 1) * 45%), var(--bg));
+  /* tint the scrollbar gutter along with the backdrop. this is its full tint; while
+     the backdrop fades modal.tsx sets the root's background-color to the same mix
+     at the veil's strength, keep its maths in step */
+  background: color-mix(in srgb, rgb(210 210 215) 45%, var(--bg));
 }
 
 body {

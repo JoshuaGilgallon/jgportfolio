@@ -170,27 +170,35 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
         veil.pause();
       } catch {}
     }
-    // root gets it too for the scrollbar gutter, as --gutter-veil, which doesn't inherit
+    // the root tints the scrollbar gutter along with it. its colour is set directly:
+    // a variable on the root restyles the whole document, inherited or not, where
+    // its own background only restyles the root. the mix is the one in globals.css
     const root = document.documentElement;
-    // even so a root restyle isn't free, and the gutter's
-    // tint only has a couple of dozen 8 bit steps (see globals.css), so it's
+    // the gutter's tint only has a couple of dozen 8 bit steps, so it's
     // only touched when the colour it paints changes
     let gutter = "";
+    const clearGutter = () => {
+      root.style.removeProperty("background-color");
+      gutter = "";
+    };
     const setVeil = (v: number) => {
       if (side) return;
       if (veil) veil.currentTime = v * 1000;
       else dialog.style.setProperty("--veil", String(v));
+      // globals.css only tints the root while the dialog's open, so neither does this
+      if (!dialog.open) return;
       const p = v * 0.45;
       const tint = `${Math.round(255 - 45 * p)} ${Math.round(255 - 40 * p)}`;
       if (tint === gutter) return;
       gutter = tint;
-      root.style.setProperty("--gutter-veil", String(v));
+      // clamped as the stylesheet's calc() would be, a spring can overshoot
+      const mix = Math.min(100, Math.max(0, v * 45));
+      root.style.backgroundColor = `color-mix(in srgb, rgb(210 210 215) ${mix}%, var(--bg))`;
     };
     const dropVeil = () => {
       veil?.cancel();
       dialog.style.removeProperty("--veil");
-      root.style.removeProperty("--gutter-veil");
-      gutter = "";
+      clearGutter();
     };
     setVeil(reduceMotion || resumed ? 1 : 0);
 
@@ -198,6 +206,8 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       finished = true;
       cancelAnimationFrame(frame);
       dialog.close();
+      // the page stays until the route changes, untinted as soon as the dialog's shut
+      clearGutter();
       if (card) card.style.visibility = "";
       router.back();
     };
