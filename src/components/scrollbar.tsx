@@ -39,7 +39,8 @@ export function Scrollbar({ target, flash = 0 }: { target: React.RefObject<HTMLE
     };
 
     const show = (linger = 1000) => {
-      track.dataset.active = "";
+      // every scroll event lands here, an unchanged write still invalidates style
+      if (!("active" in track.dataset)) track.dataset.active = "";
       clearTimeout(idle);
       idle = window.setTimeout(() => {
         if (!drag) delete track.dataset.active;

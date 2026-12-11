@@ -170,9 +170,9 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
         veil.pause();
       } catch {}
     }
-    // root gets it too for the scrollbar gutter
+    // root gets it too for the scrollbar gutter, as --gutter-veil, which doesn't inherit
     const root = document.documentElement;
-    // anything set on the root restyles the whole document, and the gutter's
+    // even so a root restyle isn't free, and the gutter's
     // tint only has a couple of dozen 8 bit steps (see globals.css), so it's
     // only touched when the colour it paints changes
     let gutter = "";
@@ -184,12 +184,12 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       const tint = `${Math.round(255 - 45 * p)} ${Math.round(255 - 40 * p)}`;
       if (tint === gutter) return;
       gutter = tint;
-      root.style.setProperty("--veil", String(v));
+      root.style.setProperty("--gutter-veil", String(v));
     };
     const dropVeil = () => {
       veil?.cancel();
       dialog.style.removeProperty("--veil");
-      root.style.removeProperty("--veil");
+      root.style.removeProperty("--gutter-veil");
       gutter = "";
     };
     setVeil(reduceMotion || resumed ? 1 : 0);
@@ -226,12 +226,16 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     const restFrame = (): Frame => {
       const panelStyle = panel.style.cssText;
       const scrollStyle = scroll.style.cssText;
-      panel.style.cssText = "";
-      scroll.style.cssText = "";
+      // at rest there's nothing to clear. the side pane measures on every scroll near
+      // the footer, and even an empty cssText write restyles before the read
+      const styled = panelStyle !== "" || scrollStyle !== "";
+      if (styled) panel.style.cssText = scroll.style.cssText = "";
       const frame = frameOf(panel.getBoundingClientRect(), radiusOf(panel));
       cut = measureCut();
-      panel.style.cssText = panelStyle;
-      scroll.style.cssText = scrollStyle;
+      if (styled) {
+        panel.style.cssText = panelStyle;
+        scroll.style.cssText = scrollStyle;
+      }
       return frame;
     };
 

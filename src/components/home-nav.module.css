@@ -129,6 +129,8 @@
 .panel {
   --r: 30px;
   --lift: 1;
+  /* --veil on the dialog is for its ::backdrop, see modal.module.css */
+  --veil: initial;
   position: relative;
   width: min(400px, 100%);
   overflow: clip;

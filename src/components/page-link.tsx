@@ -43,14 +43,24 @@ export function PageLink({
   const card = useRef<HTMLSpanElement>(null);
   const word = useRef<HTMLSpanElement>(null);
   const details = useRef<HTMLSpanElement>(null);
-  const anim = useRef<{ morph: MorphAnimation; source: Frame; target: Frame; frame: number; last: number } | null>(null);
+  // dw, dh: the title's size, measured on open. it can't change while the card moves,
+  // and reading it each frame forced a layout straight after the style writes
+  const anim = useRef<{
+    morph: MorphAnimation;
+    source: Frame;
+    target: Frame;
+    dw: number;
+    dh: number;
+    frame: number;
+    last: number;
+  } | null>(null);
 
   useEffect(() => () => cancelAnimationFrame(anim.current?.frame ?? 0), []);
 
   const draw = () => {
     const a = anim.current;
     if (!a || !card.current || !word.current || !details.current) return;
-    const { morph, source, target } = a;
+    const { morph, source, target, dw, dh } = a;
     const f = morph.shape;
     const p = clamp(morph.progress);
     const x = f.cx - f.w / 2;
@@ -66,9 +76,8 @@ export function PageLink({
     word.current.style.cssText =
       `transform:translate(${source.cx - source.w / 2 - x}px,${source.cy - source.h / 2 - y}px) scale(${scale});` +
       `opacity:${morph.sourceOpacity};filter:${blur(morph.sourceBlur)}`;
-    const d = details.current;
     details.current.style.cssText =
-      `transform:translate(${target.cx - d.offsetWidth / 2 - x}px,${target.cy - d.offsetHeight / 2 - y}px);` +
+      `transform:translate(${target.cx - dw / 2 - x}px,${target.cy - dh / 2 - y}px);` +
       `opacity:${morph.targetOpacity};filter:${blur(morph.targetBlur)}`;
   };
 
@@ -116,16 +125,20 @@ export function PageLink({
     if (!el || !d) return;
     // in the link's own coordinates, so a scroll mid-way doesn't matter
     const chip = el.getBoundingClientRect();
-    const w = Math.max(d.offsetWidth, chip.width);
-    const h = Math.max(d.offsetHeight, chip.height);
+    const dw = d.offsetWidth;
+    const dh = d.offsetHeight;
+    const w = Math.max(dw, chip.width);
+    const h = Math.max(dh, chip.height);
     // centred on the word, unless that would run it off the side of the screen
     const view = document.documentElement.clientWidth;
     const left = Math.max(EDGE, Math.min(chip.left + (chip.width - w) / 2, view - EDGE - w));
     const source = { cx: chip.width / 2, cy: chip.height / 2, w: chip.width, h: chip.height, r: CHIP_RADIUS };
     const target = { cx: left - chip.left + w / 2, cy: chip.height / 2, w, h, r: CARD_RADIUS };
-    const a = (anim.current ??= { morph: new MorphAnimation(), source, target, frame: 0, last: 0 });
+    const a = (anim.current ??= { morph: new MorphAnimation(), source, target, dw, dh, frame: 0, last: 0 });
     a.source = source;
     a.target = target;
+    a.dw = dw;
+    a.dh = dh;
     a.morph.setEnds(source, target);
     el.dataset.active = "";
     el.dataset.open = "";
