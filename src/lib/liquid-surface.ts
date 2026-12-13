@@ -33,9 +33,10 @@ uniform int uN;
 
 float sdBlob(vec2 p, vec4 s, vec2 c) {
   vec2 q = abs(p - s.xy) - s.zw + c.x;
-  vec2 m = max(q, 0.0);
-  float o = c.y == 2.0 ? length(m) : pow(pow(m.x, c.y) + pow(m.y, c.y), 1.0 / c.y);
-  return o + min(max(q.x, q.y), 0.0) - c.x;
+  // Outside the corner quadrants the distance reduces to the nearest edge.
+  if (min(q.x, q.y) <= 0.0) return max(q.x, q.y) - c.x;
+  float o = c.y == 2.0 ? length(q) : pow(pow(q.x, c.y) + pow(q.y, c.y), 1.0 / c.y);
+  return o - c.x;
 }
 float sdUnion(vec2 p) {
   float d = sdBlob(p, uS[0], uC[0]);
@@ -240,7 +241,7 @@ export class LiquidSurface {
       this.gh = gh;
       for (let i = 0; i < 2; i++) {
         gl.bindTexture(gl.TEXTURE_2D, this.tex[i]);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gw, gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, gw, gh, 0, gl.RG, gl.UNSIGNED_BYTE, null);
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo[i]);
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tex[i], 0);
       }
@@ -288,7 +289,7 @@ export class LiquidSurface {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo[0]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      set(this.blurY);
+      gl.useProgram(this.blurY.p);
       gl.uniform1f(this.blurY.u("uSigma"), cells);
       gl.uniform1i(this.blurY.u("uTex"), 0);
       gl.activeTexture(gl.TEXTURE0);
