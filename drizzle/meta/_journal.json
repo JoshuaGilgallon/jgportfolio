@@ -57,6 +57,13 @@
       "when": 1798099445997,
       "tag": "0007_short_links",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798099457044,
+      "tag": "0008_views",
+      "breakpoints": true
     }
   ]
 }
