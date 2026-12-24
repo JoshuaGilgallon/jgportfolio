@@ -59,6 +59,10 @@ if (typeof window !== "undefined") {
   );
 }
 
+// a side pane on its way back to its card. the route has already changed, so it's a copy
+// that outlives the pane. opening the card again picks its springs back up
+let flight: { card: HTMLElement; morph: MorphAnimation; end: () => void } | null = null;
+
 const subscribeWide = (change: () => void) => {
   const query = matchMedia(WIDE);
   query.addEventListener("change", change);
@@ -156,8 +160,8 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     let closing = false;
     // closed and landed, or left for another page
     let finished = false;
-    // a card click mid close, the route change takes over
-    let redirected = false;
+    // a side pane's copy is flying home, see takeOff
+    let flying = false;
     let frame = 0;
     let card: HTMLElement | null = null;
 
@@ -288,11 +292,15 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       };
     };
 
-    // any of the projects section showing below the nav
+    // any of the card's section showing below the nav. from the card, since home stays
+    // mounted but hidden under /projects and an id would find its section
     const projectsInView = () => {
-      const section = document.getElementById("projects");
-      if (!section) return true;
-      const { top, bottom } = section.getBoundingClientRect();
+      const section = card?.closest("section");
+      const grid = card?.parentElement;
+      if (!section || !grid) return true;
+      const { top, bottom: end } = section.getBoundingClientRect();
+      // a year with one project has nothing in its grid while that's out
+      const bottom = Math.max(end, grid.getBoundingClientRect().top + (lifted?.h ?? 0));
       const nav = document.querySelector("[data-site-nav]")?.getBoundingClientRect().bottom ?? 0;
       return bottom > nav && top < innerHeight;
     };
@@ -318,7 +326,6 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
         if (!link || link.pathname === location.pathname) return;
         // replace so closing goes home, not back to the last project
         e.preventDefault();
-        redirected = true;
         router.replace(link.pathname, { scroll: false });
       };
       document.addEventListener("keydown", onKey);
@@ -374,6 +381,10 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     // card frame, or a smaller pane if it's gone
     const sourceFrame = (rest: Frame): Frame => {
       if (lifted) return lifted;
+      if (card && flying) {
+        const f = frameOf(card.getBoundingClientRect(), radiusOf(card));
+        return { ...f, cx: f.cx + scrollX, cy: f.cy + scrollY };
+      }
       return card ? frameOf(card.getBoundingClientRect(), radiusOf(card)) : { ...rest, w: rest.w * 0.9, h: rest.h * 0.9 };
     };
 
@@ -384,8 +395,11 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     let ghostPlus: HTMLElement | null = null;
     let toColor = [255, 255, 255];
 
+    // what gets drawn, swapped for a copy when a side pane flies home
+    let view = { panel, scroll, ghost, rail, closeButton };
+
     const fillGhost = () => {
-      ghost.replaceChildren();
+      view.ghost.replaceChildren();
       ghostPlus = null;
       if (!card) return;
       const copy = document.createElement("div");
@@ -393,7 +407,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       if (matchMedia("(hover: hover)").matches && card.matches(":hover")) copy.dataset.hover = "";
       copy.append(...card.cloneNode(true).childNodes);
       copy.style.cssText = `width:${card.offsetWidth}px;height:${card.offsetHeight}px;background:transparent`;
-      ghost.append(copy);
+      view.ghost.append(copy);
       ghostWidth = card.offsetWidth;
       ghostPlus = copy.querySelector<HTMLElement>("[data-plus]");
       fromColor = rgb(card, [245, 245, 247]);
@@ -402,7 +416,13 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     // below 1 if a pull already faded the page
     let veilScale = 1;
 
-    const morph = new MorphAnimation();
+    card = findCard();
+    // opened again before it got home
+    const caught = side && card && flight?.card === card ? flight : null;
+    caught?.end();
+    const morph = caught?.morph ?? new MorphAnimation();
+    // from the page back to the window
+    if (caught) morph.carry(-scrollY);
     morph.pivot = PIVOT;
     raise();
     let rest = restFrame();
@@ -428,11 +448,12 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     const blur = (amount: number) => (amount * MAX_BLUR < 0.3 ? "none" : `blur(${amount * MAX_BLUR}px)`);
 
     const draw = () => {
+      const { panel, scroll, ghost, rail, closeButton } = view;
       const f = morph.shape;
       const p = Math.min(1, Math.max(0, morph.progress));
       const mix = fromColor.map((c, i) => Math.round(c + (toColor[i] - c) * p)).join(" ");
       panel.style.cssText =
-        `position:fixed;left:0;top:0;margin:0;max-height:none;` +
+        `position:${flying ? "absolute" : "fixed"};left:0;top:0;margin:0;max-height:none;` +
         `width:${f.w}px;height:${f.h}px;transform:translate3d(${f.cx - f.w / 2}px,${f.cy - f.h / 2}px,0);` +
         // split: the plates are the fill, and a shadow couldn't follow the gap
         (split ? `--r:${f.r}px;--lift:0;background-color:transparent` : `--r:${f.r}px;--lift:${p};background-color:rgb(${mix})`) +
@@ -511,10 +532,17 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       last = now;
       ticked = true;
       // the slot slides with the column, follow it in
-      if (side && closing) aim();
+      if (flying) {
+        // left for another page on the way, there's nothing to land on
+        if (card && card.getClientRects().length === 0) {
+          recede();
+          return land();
+        }
+        aim();
+      }
       morph.update(dt);
       draw();
-      if (closing && !redirected && landed()) return finish();
+      if (closing && landed()) return flying ? land() : finish();
       if (!closing && (opened() || !morph.animating)) {
         settle();
         focusBody();
@@ -566,13 +594,15 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     const unlisten = listenSide();
     // retarget if it moves mid flight
     const unwatch = watchFooter(() => {
+      const was = raised;
       if (closing || !raise() || !("morphing" in dialog.dataset)) return;
+      // take it along, springing after the scroll leaves it bobbing
+      morph.carry(was - raised);
       rest = restFrame();
       staleRail();
       aim();
     });
 
-    card = findCard();
     fillGhost();
     if (card) {
       card.style.visibility = "hidden";
@@ -588,6 +618,42 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     if (resumed) morph.snap(true);
     draw();
     run();
+
+    // side pane: a copy flies back to the card, so the route can change right away and
+    // the page is usable. it's placed on the page, not the window, so scrolling takes it
+    // along with the card it's heading for
+    let layer: HTMLElement | null = null;
+    const takeOff = () => {
+      layer = document.createElement("div");
+      layer.className = dialog.className;
+      layer.setAttribute("open", "");
+      layer.setAttribute("aria-hidden", "true");
+      layer.dataset.side = layer.dataset.morphing = layer.dataset.flight = "";
+      layer.inert = true;
+      // under a pane that opens meanwhile
+      layer.style.cssText = "position:absolute;inset:0 auto auto 0;z-index:8";
+      const copy = panel.cloneNode(true) as typeof panel;
+      for (const el of copy.querySelectorAll("[id]")) el.removeAttribute("id");
+      layer.append(copy);
+      document.body.append(layer);
+      // the same place in the copy
+      const twin = <T extends HTMLElement>(el: T) => copy.children[[...panel.children].indexOf(el)] as T;
+      view = { panel: copy, scroll: twin(scroll), ghost: twin(ghost), rail: twin(rail), closeButton: twin(closeButton) };
+      flying = true;
+      morph.carry(scrollY);
+      rest = { ...rest, cx: rest.cx + scrollX, cy: rest.cy + scrollY };
+    };
+
+    const land = () => {
+      cancelAnimationFrame(frame);
+      layer?.remove();
+      if (flight?.morph === morph) flight = null;
+      if (!card) return;
+      card.style.visibility = "";
+      // unless they've moved on
+      const active = document.activeElement;
+      if ((!active || active === document.body) && card.getClientRects().length > 0) restoreFocus(card, quiet);
+    };
 
     // fling = release point and speed of a pull
     const close = (fling?: { dy: number; v: number }) => {
@@ -615,6 +681,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
         lifted = null;
         if (card) stage.drop(card);
         stage.release({ now: true });
+        takeOff();
       } else card = findCard() ?? card; // card may have moved
       if (card) card.style.visibility = "hidden";
       fillGhost();
@@ -622,7 +689,14 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       if (fling) morph.nudge(0, fling.dy, 0, fling.v);
       morph.collapse();
       draw();
+      // after the draw, which sizes the copy
+      if (flying) view.scroll.scrollTop = scroll.scrollTop;
       run();
+      if (!flying) return;
+      if (card) flight = { card, morph, end: land };
+      finished = true;
+      dialog.close();
+      router.back();
     };
     closeFn.current = () => close();
 
@@ -708,6 +782,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
 
     // copy of the pane as it looks now, sunk away under whatever comes next
     const recede = () => {
+      const { panel, scroll } = view;
       const rect = panel.getBoundingClientRect();
       if (!rect.width) return;
       const layer = document.createElement("div");
@@ -733,7 +808,7 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
     return () => {
       closeFn.current = null;
       document.removeEventListener("keydown", onTab, true);
-      cancelAnimationFrame(frame);
+      if (!flying) cancelAnimationFrame(frame);
       cancelAnimationFrame(pullFrame);
       scroll.removeEventListener("touchstart", onTouchStart);
       scroll.removeEventListener("touchmove", onTouchMove);
@@ -766,6 +841,8 @@ export function Modal({ children, labelledBy }: { children: React.ReactNode; lab
       dialog.close();
       delete dialog.dataset.side;
       dropVeil();
+      // the copy sees to the card and the focus when it lands
+      if (flying && card) return;
       if (card) card.style.visibility = "";
       // after a switch the opener is the previous project's card
       restoreFocus(side ? (card ?? opener) : opener, quiet);
