@@ -5,7 +5,7 @@ import { Heading } from "@tiptap/extension-heading";
 import { Link } from "@tiptap/extension-link";
 import { BulletList, ListItem, OrderedList, TaskItem, TaskList } from "@tiptap/extension-list";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
-import { Placeholder, Selection } from "@tiptap/extensions";
+import { Selection } from "@tiptap/extensions";
 import { Fragment, Slice, type Node as PMNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, TextSelection, type NodeSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
@@ -245,6 +245,31 @@ const CurrentBlock = Extension.create({
   ],
 });
 
+// the grey words on an empty line. works from the document being drawn, the editor still holds
+// the one before it while a change goes in
+const Hint = Extension.create({
+  name: "hint",
+  addProseMirrorPlugins: () => [
+    new Plugin({
+      props: {
+        decorations: ({ doc, selection: { $anchor } }) => {
+          const { parent: line, depth } = $anchor;
+          if (!line.isTextblock || line.content.size) return null;
+          let text = "";
+          if (line.type.name === "heading") text = "Heading";
+          else if (line.type.name === "paragraph" && depth === 1)
+            text = doc.childCount === 1 ? "Start writing, or press / for blocks" : "Press / for blocks";
+          if (!text) return null;
+          const at = $anchor.before();
+          return DecorationSet.create(doc, [
+            Decoration.node(at, at + line.nodeSize, { class: "is-empty", "data-placeholder": text }),
+          ]);
+        },
+      },
+    }),
+  ],
+});
+
 const looksLikeMarkdown = (text: string) =>
   /^(#{1,6} |[-*+] |\d+[.)] |> |```|:::|\|.+\|)/m.test(text) || /\*\*\S.*?\*\*|`[^`\n]+`|\[[^\]\n]+\]\([^)\s]+\)/.test(text);
 
@@ -433,16 +458,7 @@ export const extensions = [
   RawBlock,
   FootnoteReference,
   FootnoteDefinition,
-  Placeholder.configure({
-    includeChildren: true,
-    placeholder: ({ editor, node, pos }) => {
-      if (node.type.name === "heading") return "Heading";
-      if (node.type.name !== "paragraph") return "";
-      const { parent } = editor.state.doc.resolve(pos);
-      if (parent.type.name === "doc") return editor.isEmpty ? "Start writing, or press / for blocks" : "Press / for blocks";
-      return "";
-    },
-  }),
+  Hint,
   Selection.configure({ className: "held-selection" }),
   CurrentBlock,
   Clipboard,
