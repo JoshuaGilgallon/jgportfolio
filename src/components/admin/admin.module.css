@@ -9,6 +9,11 @@
   padding-inline: var(--gutter);
 }
 
+/* the writing editor has panels either side */
+.shell:has([data-studio]) .page {
+  max-width: calc(1280px + var(--gutter) * 2);
+}
+
 /* top bar */
 
 .bar {
@@ -80,8 +85,7 @@
   margin: 28px 0 36px;
 }
 
-.tabs,
-.segmented {
+.tabs {
   --r: 9px;
   display: inline-grid;
   grid-auto-flow: column;
@@ -93,12 +97,16 @@
 @media (max-width: 560px) {
   .tabs {
     display: grid;
+    grid-auto-columns: auto;
     width: 100%;
+  }
+
+  .tabs .tab {
+    padding-inline: 4px;
   }
 }
 
-.tab,
-.segment {
+.tab {
   --r: 7px;
   display: block;
   padding: 6px 16px;
@@ -115,12 +123,7 @@
     box-shadow var(--spring-smooth);
 }
 
-.segment:active {
-  background-color: var(--fill-strong);
-}
-
-.tabActive,
-.segmentActive {
+.tabActive {
   background: var(--bg);
   box-shadow:
     0 3px 8px rgb(0 0 0 / 0.12),
@@ -442,43 +445,6 @@
 
 .error {
   color: var(--danger);
-}
-
-.markdown {
-  display: grid;
-  gap: 10px;
-}
-
-.segmented {
-  justify-self: start;
-}
-
-.segment {
-  padding: 4px 14px;
-}
-
-.code {
-  height: auto;
-  min-height: 420px;
-  padding: 16px;
-  resize: vertical;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 1.6;
-  letter-spacing: 0;
-  tab-size: 4;
-  field-sizing: content;
-}
-
-.preview {
-  --r: var(--r-sm);
-  min-height: 420px;
-  padding: 24px;
-  border: 1px solid var(--separator);
-}
-
-.previewEmpty {
-  color: var(--label-3);
 }
 
 .toggleField {

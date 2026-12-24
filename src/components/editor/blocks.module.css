@@ -1,0 +1,665 @@
+/* the controls on each block while it's written. prose.module.css draws the blocks.
+   .editing is the box around the editor */
+
+.editing :global(.tiptap) {
+  min-height: 46vh;
+  padding-bottom: 40px;
+  outline: none;
+  /* long words and links stay on the page */
+  overflow-wrap: break-word;
+}
+
+.editing :global(.tiptap .is-empty)::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--label-3);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* only the line the cursor's on says what to do */
+.editing :global(.tiptap p.is-empty:not(.is-editor-empty, .has-focus):not(.is-current))::before {
+  content: none;
+}
+
+.editing :global(.tiptap .ProseMirror-gapcursor) {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+}
+
+.editing :global(.tiptap .ProseMirror-gapcursor)::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 22px;
+  border-top: 1.5px solid var(--label);
+  animation: blink 1.1s steps(2, start) infinite;
+}
+
+.editing :global(.tiptap.ProseMirror-focused .ProseMirror-gapcursor) {
+  display: block;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.editing :global(.drop-cursor) {
+  border-radius: 999px;
+  background: var(--accent-fill);
+}
+
+.editing :global(.tiptap .held-selection) {
+  background: rgb(0 113 227 / 0.2);
+}
+
+.editing :global(.tiptap .match) {
+  border-radius: 3px;
+  background: rgb(255 204 0 / 0.35);
+}
+
+.editing :global(.tiptap .match-current) {
+  background: rgb(255 159 10 / 0.65);
+}
+
+/* a slab's chip, as page-link.module.css draws it */
+.editing :global(.tiptap [data-slab]) {
+  --r: 6px;
+  display: inline-block;
+  padding: 0 6px;
+  background: var(--fill-strong);
+  font-weight: 500;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.editing :global(.tiptap a) {
+  cursor: pointer;
+}
+
+.editing :global(.tiptap sup[data-footnote]) {
+  padding-inline: 2px;
+  color: var(--accent);
+  cursor: default;
+}
+
+.editing :global(.tiptap hr) {
+  position: relative;
+  cursor: pointer;
+}
+
+/* a wider place to click a thin line */
+.editing :global(.tiptap hr)::after {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+
+.editing :global(.tiptap hr.ProseMirror-selectednode) {
+  background: var(--accent-fill);
+}
+
+.editing :global(.tiptap img.ProseMirror-selectednode),
+.editing :global(.tiptap sup.ProseMirror-selectednode) {
+  outline: 3px solid var(--focus);
+}
+
+/* checklists, laid out like remark-gfm's */
+.editing :global(.tiptap ul[data-type="taskList"]) {
+  padding-left: 0;
+  list-style: none;
+}
+
+.editing :global(.tiptap ul[data-type="taskList"] > li) {
+  display: flex;
+  gap: 11px;
+}
+
+.editing :global(.tiptap ul[data-type="taskList"] > li > label) {
+  flex: none;
+  margin-top: 0.25em;
+  user-select: none;
+}
+
+.editing :global(.tiptap ul[data-type="taskList"] > li > label input) {
+  display: block;
+  cursor: pointer;
+}
+
+.editing :global(.tiptap ul[data-type="taskList"] > li > div) {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.editing :global(.tiptap ul[data-type="taskList"] > li > div > * + *) {
+  margin-top: 0.4em;
+}
+
+/* room to click into while they're empty */
+.editing :global(.tiptap :is(td, th)) {
+  min-width: 72px;
+}
+
+.editing :global(.tiptap .selectedCell) {
+  background: rgb(0 113 227 / 0.1);
+}
+
+/* shared bits */
+
+.pill {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--label);
+  transition: background-color var(--spring-smooth);
+}
+
+@media (hover: hover) {
+  .pill:hover {
+    background: var(--fill-strong);
+  }
+}
+
+.linkInput {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 260px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  outline: none;
+  background: var(--bg);
+  font-size: 14px;
+  color: var(--label);
+}
+
+.linkInput::placeholder {
+  color: var(--label-3);
+}
+
+.linkInput:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+.linkInput[aria-invalid="true"] {
+  box-shadow: 0 0 0 1.5px var(--danger);
+}
+
+.empty {
+  --r: var(--r-md);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 20px;
+  background: var(--fill);
+  text-align: center;
+}
+
+.empty[data-selected] {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+.emptyIcon {
+  color: var(--label-3);
+}
+
+.emptyText {
+  font-size: 14px;
+  color: var(--label-2);
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.barButton {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--label);
+}
+
+.barButton:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .barButton:hover:not(:disabled) {
+    background: rgb(0 0 0 / 0.07);
+  }
+}
+
+/* image */
+
+.media {
+  position: relative;
+}
+
+.figure[data-selected] .media > img {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.bar,
+.tileBar,
+.codeBar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgb(245 245 247 / 0.86);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  opacity: 0;
+  transition: opacity var(--spring-smooth);
+}
+
+.figure[data-selected] .bar,
+.media:focus-within .bar,
+.tile:focus-within .tileBar,
+.codeBlock:focus-within .codeBar {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .media:hover .bar,
+  .tile:hover .tileBar,
+  .codeBlock:hover .codeBar {
+    opacity: 1;
+  }
+}
+
+/* no hovering to find them */
+@media (hover: none) {
+  .bar,
+  .tileBar,
+  .codeBar {
+    opacity: 1;
+  }
+}
+
+.segments {
+  display: flex;
+}
+
+.segments button {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--label);
+}
+
+.segments button[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--accent);
+}
+
+.uploading {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(245 245 247 / 0.86);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.notice {
+  --r: var(--r-sm);
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  background: rgb(245 245 247 / 0.94);
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.notice > span {
+  flex: 1;
+}
+
+.captions {
+  display: grid;
+}
+
+.captions input {
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 14px;
+  text-align: center;
+  color: var(--label-2);
+}
+
+.captions input::placeholder {
+  color: var(--label-3);
+  opacity: 0.8;
+}
+
+.captions .alt {
+  font-size: 12px;
+  color: var(--label-3);
+}
+
+/* gallery */
+
+.galleryBlock[data-selected] [data-gallery] img {
+  outline: 3px solid var(--focus);
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.tileBar {
+  top: 6px;
+  right: 6px;
+}
+
+.tileAlt {
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 12px;
+  text-align: center;
+  color: var(--label-2);
+}
+
+.tileAlt::placeholder {
+  color: var(--label-3);
+}
+
+.galleryAdd {
+  margin-top: 10px;
+}
+
+.galleryAdd :is(.pill, .linkInput) {
+  background: var(--fill);
+}
+
+/* callout */
+
+.calloutKind {
+  align-self: start;
+  width: 28px;
+  height: 28px;
+  margin: -2px -4px -4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--tint);
+}
+
+@media (hover: hover) {
+  .calloutKind:hover {
+    background: var(--fill-strong);
+  }
+}
+
+/* one wrapper deeper than on the site */
+.calloutBody > div > * + * {
+  margin-top: 0.75em;
+}
+
+/* toggle */
+
+.toggle {
+  --r: var(--r-md);
+  background: var(--fill);
+}
+
+.toggleHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 18px 9px 10px;
+}
+
+.toggleHead button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--label-3);
+}
+
+.toggleHead svg {
+  width: 18px;
+  height: 18px;
+  transition: rotate var(--spring-smooth);
+}
+
+.toggle[data-open] .toggleHead svg {
+  rotate: 90deg;
+}
+
+.toggleHead input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-weight: 500;
+}
+
+.toggleHead input::placeholder {
+  color: var(--label-3);
+}
+
+.toggleBody {
+  display: none;
+  padding: 0 18px 16px 40px;
+}
+
+.toggle[data-open] .toggleBody {
+  display: block;
+}
+
+.toggleBody > div > * + * {
+  margin-top: 0.75em;
+}
+
+/* button */
+
+.button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* the hidden words size the input over them */
+.buttonShape {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.button[data-selected] .buttonShape {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.buttonShape span {
+  overflow: hidden;
+  min-width: 24px;
+  white-space: pre;
+  visibility: hidden;
+}
+
+.buttonShape input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: none;
+  text-align: center;
+  color: var(--on-accent);
+}
+
+.buttonShape input::placeholder {
+  color: rgb(255 255 255 / 0.65);
+}
+
+.button .linkInput {
+  background: var(--fill);
+}
+
+/* code */
+
+/* long lines scroll, as they do on the site */
+.editing :global(.tiptap pre),
+.editing :global(.tiptap pre code) {
+  white-space: pre;
+}
+
+.codeBlock {
+  position: relative;
+}
+
+.codeBar {
+  z-index: 1;
+  top: 8px;
+  right: -12px;
+  background: rgb(232 232 237 / 0.9);
+}
+
+.codeBar select {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  outline: none;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+
+.codeBar select:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+@media (max-width: 600px) {
+  .codeBar {
+    right: 0;
+  }
+}
+
+/* raw markdown */
+
+.raw {
+  --r: var(--r-md);
+  padding: 12px 18px 14px;
+  background: var(--fill);
+}
+
+.raw[data-selected] {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+.rawLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-3);
+}
+
+.raw textarea {
+  display: block;
+  width: 100%;
+  padding: 4px 0 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  resize: none;
+  field-sizing: content;
+}
+
+/* footnote */
+
+.footnote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--label-2);
+}
+
+.footnoteLabel {
+  align-self: start;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--fill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.footnoteBody > div > * + * {
+  margin-top: 0.5em;
+}

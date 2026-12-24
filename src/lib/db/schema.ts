@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 const timestamps = {
   createdAt: integer("created_at", { mode: "timestamp" })
@@ -76,6 +76,33 @@ export const pages = sqliteTable("pages", {
   published: integer("published", { mode: "boolean" }).notNull().default(false),
   ...timestamps,
 });
+
+// images added in the editor, served from /media/[file]. already shrunk by the browser
+export const media = sqliteTable("media", {
+  // the file name in the url: a random id, the size in pixels, the extension
+  file: text("file").primaryKey(),
+  name: text("name").notNull().default(""),
+  type: text("type").notNull(),
+  bytes: integer("bytes").notNull(),
+  data: blob("data", { mode: "buffer" }).notNull(),
+  createdAt: timestamps.createdAt,
+});
+
+// what an entry said before each save, for the editor's history
+export const revisions = sqliteTable(
+  "revisions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    type: text("type").notNull(),
+    entryId: integer("entry_id").notNull(),
+    title: text("title").notNull(),
+    summary: text("summary").notNull().default(""),
+    body: text("body").notNull().default(""),
+    // when this version was saved, not when it was replaced
+    savedAt: integer("saved_at", { mode: "timestamp" }).notNull(),
+  },
+  (t) => [index("revisions_entry").on(t.type, t.entryId)],
+);
 
 export type Post = typeof posts.$inferSelect;
 export type Project = typeof projects.$inferSelect;

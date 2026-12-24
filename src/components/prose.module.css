@@ -55,6 +55,11 @@
   font-weight: 600;
 }
 
+/* the site's font comes without its italics, so lean the upright */
+.prose em {
+  font-synthesis: style;
+}
+
 .prose ul,
 .prose ol {
   padding-left: 1.4em;
@@ -160,4 +165,251 @@
 
 .prose th {
   font-weight: 600;
+}
+
+.prose li > * + *,
+.prose li > :is(ul, ol) {
+  margin-top: 0.4em;
+}
+
+/* figures: an image on its own line, its title as the caption */
+
+.prose figure[data-size="small"] {
+  width: min(100%, 380px);
+  margin-inline: auto;
+}
+
+/* out to where code blocks reach */
+.prose figure[data-size="wide"] {
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+@media (min-width: 601px) {
+  .prose figure[data-size="wide"] {
+    margin-inline: -20px;
+  }
+}
+
+.prose figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.43;
+  font-style: normal;
+  text-align: center;
+  color: var(--label-3);
+}
+
+@media (max-width: 600px) {
+  .prose figure[data-size="wide"] img {
+    border-radius: 0;
+    corner-shape: round;
+  }
+
+  .prose figure[data-size="wide"] figcaption {
+    padding-inline: var(--gutter);
+  }
+}
+
+.prose [data-gallery] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+
+.prose [data-gallery] img {
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* callouts */
+
+.prose [data-callout] {
+  --r: var(--r-md);
+  --tint: var(--accent);
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--fill);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.prose [data-callout="tip"] {
+  --tint: #248a3d;
+}
+
+.prose [data-callout="warning"] {
+  --tint: #c93400;
+}
+
+/* centred on the first line */
+.prose [data-callout] > svg {
+  margin-top: 2px;
+  color: var(--tint);
+}
+
+.prose [data-callout] > div > * + * {
+  margin-top: 0.75em;
+}
+
+/* toggles */
+
+.prose details {
+  --r: var(--r-md);
+  interpolate-size: allow-keywords;
+  background: var(--fill);
+}
+
+.prose summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 18px 13px 14px;
+  border-radius: inherit;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.prose summary::-webkit-details-marker {
+  display: none;
+}
+
+.prose summary > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--label-3);
+  transition: rotate var(--spring-smooth);
+}
+
+.prose details[open] > summary > svg {
+  rotate: 90deg;
+}
+
+.prose details > :not(summary) {
+  margin-inline: 40px 18px;
+}
+
+.prose details > :not(summary) + :not(summary) {
+  margin-top: 0.75em;
+}
+
+.prose details > :last-child:not(summary) {
+  margin-bottom: 16px;
+}
+
+.prose details::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height var(--spring-smooth),
+    opacity var(--spring-smooth),
+    content-visibility var(--spring-smooth) allow-discrete;
+}
+
+.prose details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+/* a link as a button, the same as a project's Visit */
+
+.prose a[data-button] {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--spring-smooth);
+}
+
+@media (hover: hover) {
+  .prose a[data-button]:hover {
+    background: color-mix(in srgb, var(--accent-fill) 88%, #000);
+  }
+}
+
+.prose a[data-button]:active {
+  background: color-mix(in srgb, var(--accent-fill) 88%, #000);
+}
+
+/* checklists. the class names are remark-gfm's */
+
+.prose :global(.contains-task-list) {
+  padding-left: 0;
+  list-style: none;
+}
+
+.prose :global(.task-list-item) {
+  position: relative;
+  padding-left: 30px;
+}
+
+.prose :global(.task-list-item) input[type="checkbox"] {
+  position: absolute;
+  top: 0.25em;
+  left: 0;
+}
+
+.prose li input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  border-radius: var(--r-xs);
+  background: var(--fill-strong) center / 15px no-repeat;
+  appearance: none;
+  transition: background-color var(--spring-smooth);
+}
+
+.prose li input[type="checkbox"]:checked {
+  background-color: var(--accent-fill);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4 4 9-9'/%3E%3C/svg%3E");
+}
+
+/* footnotes */
+
+.prose sup {
+  font-size: 0.72em;
+  line-height: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose sup a {
+  padding-inline: 2px;
+  text-decoration: none;
+}
+
+.prose [data-footnotes] {
+  margin-top: 3em;
+  padding-top: 1.5em;
+  border-top: 1px solid var(--separator);
+  font-size: 14px;
+  color: var(--label-2);
+}
+
+/* a heading for screen readers */
+.prose [data-footnotes] > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose summary > svg,
+  .prose details::details-content {
+    transition: none;
+  }
 }
