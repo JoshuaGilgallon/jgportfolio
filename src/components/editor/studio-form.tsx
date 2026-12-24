@@ -4,7 +4,8 @@ import { EditorContent, useEditor, type Content, type Editor } from "@tiptap/rea
 import Link from "next/link";
 import { startTransition, useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { contentTypes, type EntryValues, type RevisionText, type SaveState } from "@/lib/admin/config";
-import { DeleteButton, FieldControl } from "../admin/fields";
+import { TrashButton } from "../admin/delete-buttons";
+import { FieldControl } from "../admin/fields";
 import { Preview } from "../admin/preview";
 import { HapticTap } from "../haptic-tap";
 import { ArrowUpRight, ChevronLeft } from "../icons";
@@ -394,7 +395,7 @@ export function StudioForm({ type, id, values, targets, action, onDelete, public
             </div>
             <div className={s.settings} hidden={tab !== "settings"}>
               {settings.map(field)}
-              {onDelete && <DeleteButton onDelete={onDelete} label={`Delete ${config.singular}`} />}
+              {onDelete && <TrashButton onTrash={onDelete} />}
             </div>
             {tab === "outline" && <Outline editor={editor} />}
             {tab === "history" && !isNew && <History type={type} id={id} savedAt={state.savedAt} onRestore={restore} />}

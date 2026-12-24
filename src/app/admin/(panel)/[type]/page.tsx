@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MoveButtons } from "@/components/admin/move-buttons";
+import { UndoBar } from "@/components/admin/undo-bar";
 import { contentTypes, isContentType } from "@/lib/admin/config";
 import { listEntries } from "@/lib/admin/store";
+import { getTrashed } from "@/lib/admin/trash";
 import { formatDate } from "@/lib/format";
 import { requireAdmin } from "@/lib/session";
 import s from "@/components/admin/admin.module.css";
@@ -16,10 +18,14 @@ export async function generateMetadata({ params }: PageProps<"/admin/[type]">): 
   return { title: isContentType(type) ? contentTypes[type].label : "Not found" };
 }
 
-export default async function ListPage({ params }: PageProps<"/admin/[type]">) {
+export default async function ListPage({ params, searchParams }: PageProps<"/admin/[type]">) {
   await requireAdmin();
   const { type } = await params;
   if (!isContentType(type)) notFound();
+
+  // set by deleteEntry
+  const trashedId = Number((await searchParams).trashed);
+  const trashed = Number.isInteger(trashedId) && trashedId > 0 ? await getTrashed(type, trashedId) : null;
 
   const config = contentTypes[type];
   const rows = (await listEntries(type)) as Array<{
@@ -45,6 +51,8 @@ export default async function ListPage({ params }: PageProps<"/admin/[type]">) {
           </Link>
         )}
       </div>
+
+      <UndoBar key={trashedId || 0} item={trashed} />
 
       {rows.length === 0 ? (
         <div className={`${s.empty} sq`}>

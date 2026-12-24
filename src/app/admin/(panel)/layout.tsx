@@ -15,6 +15,9 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
         <div className={`${s.page} ${s.barInner}`}>
           <span className={s.brand}>Admin</span>
           <div className={s.barActions}>
+            <Link href="/admin/trash" className={s.barLink}>
+              Trash
+            </Link>
             <Link href="/" className={s.barLink}>
               View site <ArrowUpRight />
             </Link>

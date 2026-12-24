@@ -5,7 +5,8 @@ import { startTransition, useActionState, useEffect, useState } from "react";
 import { contentTypes, type ContentType, type EntryValues, type SaveState } from "@/lib/admin/config";
 import { HapticTap } from "@/components/haptic-tap";
 import { ArrowUpRight, ChevronLeft } from "@/components/icons";
-import { DeleteButton, FieldControl } from "./fields";
+import { TrashButton } from "./delete-buttons";
+import { FieldControl } from "./fields";
 import s from "./admin.module.css";
 
 type Props = {
@@ -85,7 +86,7 @@ export function EntryForm({ type, values, action, onDelete, publicHref, isNew = 
 
         <div className={s.saveBar}>
           <div className={`${s.page} ${s.saveInner}`}>
-            {onDelete ? <DeleteButton onDelete={onDelete} label={`Delete ${config.singular}`} /> : <span />}
+            {onDelete ? <TrashButton onTrash={onDelete} /> : <span />}
             <div className={s.saveRight}>
               <span className={s.status} role="status" aria-live="polite">
                 {state.error ? (
