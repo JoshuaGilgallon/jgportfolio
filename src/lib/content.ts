@@ -2,6 +2,8 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, schema } from "@/lib/db";
+import { entryPath, shareLink, type SharedType } from "@/lib/short-links";
+import { site } from "@/lib/site";
 
 // cached public reads, admin edits invalidate by tag
 
@@ -64,6 +66,14 @@ export async function getProject(slug: string) {
     .where(and(eq(schema.projects.slug, slug), eq(schema.projects.published, true)))
     .limit(1);
   return project ?? null;
+}
+
+// the link the share button gives out, the page's own address until it has a short one
+export async function getShareLink(type: SharedType, { id, slug }: { id: number; slug: string }) {
+  "use cache";
+  cacheLife("content");
+  cacheTag(tags[type]);
+  return (await shareLink(type, id)) ?? site.url + entryPath(type, slug);
 }
 
 export async function getPublications() {

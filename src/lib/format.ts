@@ -5,6 +5,20 @@ export const formatDate = (date: Date) => dateFormat.format(date);
 export const formatLongDate = (date: Date) => longDateFormat.format(date);
 export const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
+const agoFormat = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" });
+
+// "2 hours ago", so it reads the same in any time zone
+export function timeAgo(date: Date) {
+  const minutes = Math.floor((Date.now() - date.getTime()) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return agoFormat.format(-minutes, "minute");
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return agoFormat.format(-hours, "hour");
+  const days = Math.floor(hours / 24);
+  if (days < 60) return agoFormat.format(-days, "day");
+  return days < 730 ? agoFormat.format(-Math.floor(days / 30), "month") : agoFormat.format(-Math.floor(days / 365), "year");
+}
+
 export function splitTags(tags: string) {
   return tags
     .split(",")

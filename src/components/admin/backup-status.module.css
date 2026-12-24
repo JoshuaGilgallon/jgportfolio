@@ -8,8 +8,9 @@
   color: var(--danger);
 }
 
+/* no room for it on a phone, so there it's only for a failure */
 @media (max-width: 560px) {
-  .time {
+  .button:not([data-state="failed"]) {
     display: none;
   }
 }

@@ -1,7 +1,9 @@
 "use server";
 
 import { AuthError } from "next-auth";
+import { redirect } from "next/navigation";
 import { signIn, signOut } from "@/auth";
+import { rememberDevice } from "./device";
 
 export type LoginState = { error?: string; username?: string };
 
@@ -11,9 +13,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     await signIn("credentials", {
       username,
       password: String(formData.get("password") ?? ""),
-      redirectTo: "/admin/posts",
+      redirect: false,
     });
-    return {};
   } catch (error) {
     if (error instanceof AuthError) {
       const code = "code" in error ? (error as { code?: string }).code : undefined;
@@ -25,8 +26,10 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
             : "That username and password don’t match.",
       };
     }
-    throw error; // let next handle the redirect
+    throw error;
   }
+  await rememberDevice();
+  redirect("/admin/posts");
 }
 
 export async function logout() {

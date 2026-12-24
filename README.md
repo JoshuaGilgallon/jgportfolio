@@ -32,21 +32,33 @@ see the design. None of it is actually real: delete it from the `/admin` dashboa
 | `AUTH_SECRET`         | Signs the session cookie. 32+ random bytes.                 |
 | `DATABASE_URL`        | `file:./data/portfolio.db` locally, `libsql://…` in prod.   |
 | `DATABASE_AUTH_TOKEN` | Only for remote libsql/Turso.                               |
-| `SITE_URL`            | Public origin   |
+| `SITE_URL`            | Public origin, used in share links and link previews. |
 | `R2_…`                | Optional, see [Backups](#backups).                          |
+
+## Share links
+
+Every post and project gets a short link when it's created, like `/k7f3`. It's
+in the entry's settings in `/admin` and behind the Share button on its page.
+A link follows its entry if the slug changes, and is never reused.
 
 ## Security
 
 - Passwords are stored as a salted scrypt hash.
-- Sign-in is rate limited (although globally, so if youre getting hacked/bruteforced you won't be able to login)
-- Sessions are signed HTTP-only JWT cookies that expire after 8 hours.
+- Sign-in is rate limited per address, with a shared limit for browsers that have never signed in.
+  A browser that has signed in before has its own limit, so someone guessing passwords can't lock you out of it.
+  Restarting the server clears every limit.
+- Sessions are encrypted HTTP-only JWT cookies. They end after 8 hours without a visit, or 24 hours after signing in.
+- Signing out also stops any copy of that session's cookie. The list of signed out sessions is in memory, so after
+  a restart a copy could work again until its 24 hours are up. Changing `ADMIN_PASSWORD_HASH` ends every session.
+- Sign-ins, failed attempts and blocked attempts are logged with their address (look for `[auth]`).
+- Forgot the password? Run `npm run hash-password`, set the new `ADMIN_PASSWORD_HASH` and restart.
 - `proxy.ts` redirects signed-out visitors away from `/admin` and onto the main site.
 - Input is validated with zod. URLs must be `https://` (or `mailto:` for
   links), and Markdown is rendered without using HTML.
 
 ## Backups
 
-After every save, delete or reorder in `/admin`, the whole database (images and
+After every save, delete, restore or reorder in `/admin`, the whole database (images and
 older versions included) is copied to a Cloudflare R2 bucket as a gzipped SQLite
 file. The save doesn't wait for it, and the admin's top bar shows how the last one went.
 
@@ -72,6 +84,15 @@ npm run db:restore -- latest    # or a name from the list
 
 It replaces the whole database, after backing up what was there. Restart the site
 afterwards. `.env` isn't part of the backup, so keep a copy of that yourself.
+
+## Visitor stats
+
+`/admin/stats` shows views per page and where visits came from. A visit is
+counted by `POST /api/seen` as a daily total per page and source: no cookies,
+and no addresses, ids or browser details are stored. A page counts once per
+visit, and opening `/admin` in a browser stops that browser being counted
+until it's switched back on under Stats. Add `?ref=name` to a link to see
+visits from it by name.
 
 ## Deploying
 

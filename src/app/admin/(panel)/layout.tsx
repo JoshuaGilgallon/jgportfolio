@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { BackupStatus } from "@/components/admin/backup-status";
+import { SkipOwnViews } from "@/components/admin/own-views";
 import { AdminTabs } from "@/components/admin/tabs";
 import { HapticTap } from "@/components/haptic-tap";
 import { ArrowUpRight } from "@/components/icons";
@@ -11,9 +12,13 @@ import { requireAdmin } from "@/lib/session";
 import s from "@/components/admin/admin.module.css";
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
-  const tabs = contentTypeKeys.map((key) => ({ href: `/admin/${key}`, label: contentTypes[key].label }));
+  const tabs = [
+    ...contentTypeKeys.map((key) => ({ href: `/admin/${key}`, label: contentTypes[key].label })),
+    { href: "/admin/stats", label: "Stats" },
+  ];
   return (
     <div className={s.shell}>
+      <SkipOwnViews />
       <header className={s.bar}>
         <div className={`${s.page} ${s.barInner}`}>
           <span className={s.brand}>Admin</span>
@@ -21,6 +26,9 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
             <Suspense>
               <Backup />
             </Suspense>
+            <Link href="/admin/trash" className={s.barLink}>
+              Trash
+            </Link>
             <Link href="/" className={s.barLink}>
               View site <ArrowUpRight />
             </Link>

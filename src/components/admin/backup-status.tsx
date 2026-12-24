@@ -56,7 +56,7 @@ export function BackupStatus({ initial }: { initial: Status }) {
       <button ref={button} type="button" popoverTarget="backup-card" className={`${admin.barLink} ${s.button}`} data-state={state}>
         <span>
           <span role="status">{label}</span>
-          {state === "done" && onClient && <span className={s.time}> {at(last!.at)}</span>}
+          {state === "done" && onClient && ` ${at(last!.at)}`}
         </span>
         <HapticTap />
       </button>

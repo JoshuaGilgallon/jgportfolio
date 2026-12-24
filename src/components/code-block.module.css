@@ -1,0 +1,117 @@
+/* the reach past the text moves here from the pre (prose.module.css), so the button
+   stays on the pre's corner in a toggle too, which sets its own margins */
+.block {
+  position: relative;
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+@media (min-width: 601px) {
+  .block {
+    margin-inline: -20px;
+  }
+}
+
+.block > pre[class] {
+  margin-inline: 0;
+}
+
+/* room past the longest line, so the end of it can scroll clear of the button */
+.block pre > code {
+  display: block;
+  min-width: max-content;
+  padding-right: 36px;
+}
+
+/* long first lines fade out before the button instead of showing either side of it.
+   only as tall as that line, so it stays clear of the rounded corner */
+.block::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: 0;
+  width: 60px;
+  height: 23px;
+  background: linear-gradient(to right, transparent, var(--fill) 16px);
+  pointer-events: none;
+}
+
+/* the side pane wraps its code (modal.module.css), so there the first lines go around it */
+:global([data-side]) .block pre > code {
+  min-width: 0;
+  padding-right: 0;
+}
+
+:global([data-side]) .block::before {
+  display: none;
+}
+
+:global([data-side]) .block pre::before {
+  content: "";
+  float: right;
+  width: 30px;
+  height: 26px;
+}
+
+/* centred on a single line */
+.copy {
+  position: absolute;
+  top: 13px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--label-3);
+  transition:
+    background-color var(--spring-smooth),
+    color var(--spring-smooth);
+}
+
+/* 44px hit area, 32px visual */
+.copy::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+@media (hover: hover) {
+  .copy:hover {
+    background: var(--fill-strong);
+    color: var(--label);
+  }
+}
+
+.copy:active {
+  background: var(--fill-strong);
+  color: var(--label);
+}
+
+.copy svg {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  transition:
+    opacity var(--spring-smooth),
+    scale var(--spring);
+}
+
+/* the tick takes the icon's place for a moment */
+.copy:not([data-copied]) svg + svg,
+.copy[data-copied] svg:first-child {
+  opacity: 0;
+  scale: 0.6;
+}
+
+.copy[data-copied] {
+  color: var(--label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy svg {
+    transition: none;
+  }
+}

@@ -4,8 +4,10 @@ import { EditorContent, useEditor, type Content, type Editor } from "@tiptap/rea
 import Link from "next/link";
 import { startTransition, useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { contentTypes, type EntryValues, type RevisionText, type SaveState } from "@/lib/admin/config";
-import { DeleteButton, FieldControl } from "../admin/fields";
+import { TrashButton } from "../admin/delete-buttons";
+import { FieldControl } from "../admin/fields";
 import { Preview } from "../admin/preview";
+import { ShareLinkField } from "../admin/share-link-field";
 import { HapticTap } from "../haptic-tap";
 import { ArrowUpRight, ChevronLeft } from "../icons";
 import prose from "../prose.module.css";
@@ -40,7 +42,7 @@ function load(editor: Editor, markdown: string) {
   editor.view.dispatch(tr.replaceWith(0, tr.doc.content.size, markdownToDoc(markdown, schema).content));
 }
 
-export function StudioForm({ type, id, values, targets, action, onDelete, publicHref, restored }: StudioProps & { restored: boolean }) {
+export function StudioForm({ type, id, values, targets, action, onDelete, publicHref, shareLink, restored }: StudioProps & { restored: boolean }) {
   const config = contentTypes[type];
   const key = draftKey(type, id);
   const isNew = id === undefined;
@@ -393,8 +395,9 @@ export function StudioForm({ type, id, values, targets, action, onDelete, public
               ))}
             </div>
             <div className={s.settings} hidden={tab !== "settings"}>
+              {shareLink && <ShareLinkField link={shareLink} live={!!publicHref} />}
               {settings.map(field)}
-              {onDelete && <DeleteButton onDelete={onDelete} label={`Delete ${config.singular}`} />}
+              {onDelete && <TrashButton onTrash={onDelete} />}
             </div>
             {tab === "outline" && <Outline editor={editor} />}
             {tab === "history" && !isNew && <History type={type} id={id} savedAt={state.savedAt} onRestore={restore} />}

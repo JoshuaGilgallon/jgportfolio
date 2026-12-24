@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { Field } from "@/lib/admin/config";
-import { HapticTap } from "@/components/haptic-tap";
+import { CoverField } from "./cover-field";
 import { LanguagesField } from "./languages-field";
 import s from "./admin.module.css";
 
@@ -57,6 +56,10 @@ export function FieldControl({
     );
   }
 
+  if (field.type === "cover") {
+    return <CoverField field={field} defaultValue={str} error={error} onEdit={onEdit} />;
+  }
+
   return (
     <div className={`${s.field} ${field.half ? s.half : ""}`}>
       <label htmlFor={id} className={s.label}>
@@ -96,32 +99,5 @@ export function FieldControl({
         )
       )}
     </div>
-  );
-}
-
-export function DeleteButton({ onDelete, label }: { onDelete: () => Promise<void>; label: string }) {
-  const [armed, setArmed] = useState(false);
-  const [pending, setPending] = useState(false);
-
-  useEffect(() => {
-    if (!armed) return;
-    const t = setTimeout(() => setArmed(false), 4000);
-    return () => clearTimeout(t);
-  }, [armed]);
-
-  return (
-    <button
-      type="button"
-      className={`${s.danger} ${armed ? s.dangerArmed : ""}`}
-      disabled={pending}
-      onClick={async () => {
-        if (!armed) return setArmed(true);
-        setPending(true);
-        await onDelete();
-      }}
-    >
-      {pending ? "Deleting…" : armed ? "Tap again to delete" : label}
-      <HapticTap />
-    </button>
   );
 }

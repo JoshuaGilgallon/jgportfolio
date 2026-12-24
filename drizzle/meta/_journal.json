@@ -36,6 +36,34 @@
       "when": 1798093251588,
       "tag": "0004_editor",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798099431325,
+      "tag": "0005_trash",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798099440073,
+      "tag": "0006_project_cover",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798099445997,
+      "tag": "0007_short_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798099457044,
+      "tag": "0008_views",
+      "breakpoints": true
     }
   ]
 }

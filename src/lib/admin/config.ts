@@ -1,6 +1,6 @@
 // admin content types, shared by server and client
 
-export type FieldType = "text" | "textarea" | "markdown" | "url" | "date" | "toggle" | "select" | "languages";
+export type FieldType = "text" | "textarea" | "markdown" | "url" | "date" | "toggle" | "select" | "languages" | "cover";
 
 export type Field = {
   name: string;
@@ -56,6 +56,12 @@ export const contentTypes = {
         type: "url",
         placeholder: "https://…/logo.png",
         hint: "Link to a square image, shown in a squircle on the card. Leave empty for no logo.",
+      },
+      {
+        name: "cover",
+        label: "Cover image",
+        type: "cover",
+        hint: "Shown behind the logo and title when the project opens.",
       },
       {
         name: "featured",
@@ -164,3 +170,7 @@ export type RevisionInfo = { id: number; title: string; words: number; savedAt: 
 export type RevisionText = { title: string; summary: string; body: string };
 
 export type MediaItem = { file: string; name: string; bytes: number };
+
+// id is the entry's own, it keeps it in the trash and after
+export type TrashItem = { type: ContentType; id: number; title: string; published: boolean; deleted: string };
+export type RestoreResult = { done?: string; error?: string };
