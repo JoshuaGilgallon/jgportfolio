@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
+import { ShareButton } from "@/components/share-button";
 import { TextLink } from "@/components/text-link";
-import { getPost, getPosts } from "@/lib/content";
+import { getPost, getPosts, getShareLink } from "@/lib/content";
 import { formatLongDate, readingTime } from "@/lib/format";
+import { entryMetadata } from "@/lib/link-preview";
 import a from "../../article.module.css";
 
 // the build needs at least one param, so use a placeholder that 404s
@@ -18,18 +20,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/writing/[slug]">): Promise<Metadata> {
   const post = await getPost((await params).slug);
   if (!post) return {};
-  return {
-    title: post.title,
-    description: post.summary || undefined,
-    alternates: { canonical: `/writing/${post.slug}` },
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.summary || undefined,
-      publishedTime: post.date.toISOString(),
-      modifiedTime: post.updatedAt.toISOString(),
-    },
-  };
+  return entryMetadata("posts", post, {
+    type: "article",
+    publishedTime: post.date.toISOString(),
+    modifiedTime: post.updatedAt.toISOString(),
+  });
 }
 
 export default function PostPage({ params }: PageProps<"/writing/[slug]">) {
@@ -62,6 +57,9 @@ async function Post({ slug }: { slug: Promise<string> }) {
           <time dateTime={post.date.toISOString()}>{formatLongDate(post.date)}</time>
           <span>{readingTime(post.body)} min read</span>
         </p>
+        <div className={a.actions}>
+          <ShareButton url={await getShareLink("posts", post)} title={post.title} className={a.button} />
+        </div>
       </header>
       <div className={a.body}>
         <Markdown>{post.body}</Markdown>

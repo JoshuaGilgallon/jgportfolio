@@ -21,6 +21,8 @@ export type StudioProps = {
   action: (state: SaveState, formData: FormData) => Promise<SaveState>;
   onDelete?: () => Promise<void>;
   publicHref?: string;
+  // the short link, for types that have one
+  shareLink?: string;
 };
 
 const time = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });

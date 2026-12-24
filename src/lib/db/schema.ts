@@ -1,4 +1,4 @@
-import { blob, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 const timestamps = {
   createdAt: integer("created_at", { mode: "timestamp" })
@@ -102,6 +102,19 @@ export const revisions = sqliteTable(
     savedAt: integer("saved_at", { mode: "timestamp" }).notNull(),
   },
   (t) => [index("revisions_entry").on(t.type, t.entryId)],
+);
+
+// short share links, joshuagilgallon.com/xxxx. a row outlives its entry, so an old link
+// can never start pointing at something else
+export const shortLinks = sqliteTable(
+  "short_links",
+  {
+    code: text("code").primaryKey(),
+    type: text("type", { enum: ["posts", "projects"] }).notNull(),
+    entryId: integer("entry_id").notNull(),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [uniqueIndex("short_links_entry").on(t.type, t.entryId)],
 );
 
 export type Post = typeof posts.$inferSelect;

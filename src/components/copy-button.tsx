@@ -6,12 +6,15 @@ import { Check, Copy } from "./icons";
 
 export function CopyButton({
   value,
+  shown = value,
   className,
   valueClassName,
   iconClassName,
   children,
 }: {
   value: string;
+  // what it reads as, when that isn't the value itself
+  shown?: string;
   className?: string;
   valueClassName?: string;
   iconClassName?: string;
@@ -37,7 +40,7 @@ export function CopyButton({
     <button type="button" onClick={copy} className={className}>
       {children}
       <span className={valueClassName} aria-live="polite">
-        {copied ? "Copied" : value}
+        {copied ? "Copied" : shown}
       </span>
       {copied ? <Check className={iconClassName} /> : <Copy className={iconClassName} />}
       <HapticTap />
