@@ -1,68 +1,11 @@
+/* sits with the bar's other links, only a failure stands out */
 .button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  margin-left: 6px;
-  margin-right: auto;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  font-size: 13px;
-  letter-spacing: 0;
   white-space: nowrap;
-  color: var(--label-2);
-  transition: color var(--spring-smooth);
-}
-
-@media (hover: hover) {
-  .button:hover {
-    color: var(--label);
-  }
-}
-
-.button:active {
-  color: var(--label);
-  background: var(--fill-strong);
-}
-
-.button::before {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--label-3);
-  transition: background-color var(--spring-smooth);
-}
-
-.button[data-state="done"]::before {
-  background: var(--success);
-}
-
-.button[data-state="running"]::before {
-  animation: pulse 1.2s ease-in-out infinite alternate;
+  font-variant-numeric: tabular-nums;
 }
 
 .button[data-state="failed"] {
   color: var(--danger);
-}
-
-.button[data-state="failed"]::before {
-  background: var(--danger);
-}
-
-@keyframes pulse {
-  to {
-    opacity: 0.25;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .button::before {
-    animation: none !important;
-  }
 }
 
 @media (max-width: 560px) {

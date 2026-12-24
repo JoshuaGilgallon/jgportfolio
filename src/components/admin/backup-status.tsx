@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { HapticTap } from "@/components/haptic-tap";
 import { backUpNow, getBackupStatus } from "@/lib/admin/backup-actions";
 import type { BackupStatus as Status } from "@/lib/backup";
+import admin from "./admin.module.css";
 import s from "./backup-status.module.css";
 
 const time = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit" });
@@ -52,9 +53,11 @@ export function BackupStatus({ initial }: { initial: Status }) {
 
   return (
     <>
-      <button ref={button} type="button" popoverTarget="backup-card" className={s.button} data-state={state}>
-        <span role="status">{label}</span>
-        {state === "done" && onClient && <span className={s.time}>{at(last!.at)}</span>}
+      <button ref={button} type="button" popoverTarget="backup-card" className={`${admin.barLink} ${s.button}`} data-state={state}>
+        <span>
+          <span role="status">{label}</span>
+          {state === "done" && onClient && <span className={s.time}> {at(last!.at)}</span>}
+        </span>
         <HapticTap />
       </button>
       <div

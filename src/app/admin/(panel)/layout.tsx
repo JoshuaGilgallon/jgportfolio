@@ -17,10 +17,10 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
       <header className={s.bar}>
         <div className={`${s.page} ${s.barInner}`}>
           <span className={s.brand}>Admin</span>
-          <Suspense>
-            <Backup />
-          </Suspense>
           <div className={s.barActions}>
+            <Suspense>
+              <Backup />
+            </Suspense>
             <Link href="/" className={s.barLink}>
               View site <ArrowUpRight />
             </Link>
