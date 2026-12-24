@@ -1,0 +1,164 @@
+.article {
+  position: relative;
+}
+
+/* headings are focused after a jump, the ring is for things you can use */
+.article :is(h1, h2, h3, h4, h5, h6):focus {
+  outline: none;
+}
+
+.article ul:has(> [data-level]) {
+  padding: 0;
+  list-style: none;
+}
+
+/* folded above the body, the same box as a toggle in prose.module.css */
+
+.fold {
+  --r: var(--r-md);
+  interpolate-size: allow-keywords;
+  margin-bottom: 28px;
+  background: var(--fill);
+}
+
+.fold summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 18px 13px 14px;
+  border-radius: inherit;
+  font-weight: 500;
+  line-height: 1.6;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--label-3);
+  transition: rotate var(--spring-smooth);
+}
+
+.fold[open] > summary > svg {
+  rotate: 90deg;
+}
+
+.fold nav {
+  padding: 0 18px 12px 40px;
+}
+
+.fold a {
+  display: block;
+  padding-block: 7px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--label-2);
+  overflow-wrap: anywhere;
+  transition: color var(--spring-smooth);
+}
+
+.fold [data-level="2"] a {
+  padding-left: 18px;
+}
+
+.fold::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height var(--spring-smooth),
+    opacity var(--spring-smooth),
+    content-visibility var(--spring-smooth) allow-discrete;
+}
+
+.fold[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+/* beside the body */
+
+.rail {
+  display: none;
+  position: absolute;
+  inset-block: 0;
+  left: calc(100% + 48px);
+  width: 200px;
+}
+
+.rail nav {
+  position: sticky;
+  top: calc(var(--nav-h) + 32px);
+  max-height: calc(100dvh - var(--nav-h) - 64px);
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.rail p {
+  padding-block: 3px 7px;
+  font-weight: 600;
+}
+
+.rail a {
+  display: block;
+  padding-block: 5px;
+  color: var(--label-3);
+  overflow-wrap: anywhere;
+  transition: color var(--spring-smooth);
+}
+
+.rail [data-level="2"] a {
+  padding-left: 14px;
+}
+
+.rail a[aria-current] {
+  color: var(--label);
+}
+
+.rail a:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--r-xs);
+}
+
+@media (hover: hover) {
+  .article [data-level] a:hover {
+    color: var(--label);
+  }
+}
+
+/* room for the column, the gap and the rail on both sides.
+   the project pane is narrower than the window, so it keeps the fold */
+@media (min-width: 1240px) {
+  .fold:not([data-scroll-box] *) {
+    display: none;
+  }
+
+  .rail:not([data-scroll-box] *) {
+    display: block;
+    transition:
+      opacity var(--spring-smooth),
+      visibility var(--spring-smooth);
+  }
+
+  /* a project opened from a link in the article goes where the rail is */
+  :global(html:has(dialog[open][data-side])) .rail {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold summary > svg,
+  .fold::details-content,
+  .rail {
+    transition: none;
+  }
+}

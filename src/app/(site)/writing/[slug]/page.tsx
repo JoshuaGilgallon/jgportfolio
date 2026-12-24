@@ -64,7 +64,7 @@ async function Post({ slug }: { slug: Promise<string> }) {
         </p>
       </header>
       <div className={a.body}>
-        <Markdown>{post.body}</Markdown>
+        <Markdown contents>{post.body}</Markdown>
       </div>
     </article>
   );
