@@ -1,0 +1,248 @@
+.back {
+  margin-bottom: 12px;
+}
+
+.head {
+  flex-wrap: wrap;
+}
+
+/* totals */
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.tile {
+  --r: var(--r-lg);
+  padding: 18px 20px;
+  background: var(--fill);
+}
+
+.tile dt {
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+
+.tile dd {
+  margin: 0;
+}
+
+.tile .value {
+  margin-top: 2px;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+.tile .change {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--label-2);
+}
+
+/* chart */
+
+.chart {
+  --r: var(--r-lg);
+  padding: 18px 20px 14px;
+  background: var(--fill);
+}
+
+.chartTitle {
+  margin-bottom: 18px;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 12px;
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* centres each number on its line */
+  margin-block: -8px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-align: right;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  height: 180px;
+  border-radius: 4px;
+  touch-action: pan-y;
+  /* gridlines on the three numbers */
+  background:
+    linear-gradient(var(--separator), var(--separator)) 0 0 / 100% 1px,
+    linear-gradient(var(--separator), var(--separator)) 0 50% / 100% 1px,
+    linear-gradient(var(--separator), var(--separator)) 0 100% / 100% 1px;
+  background-repeat: no-repeat;
+}
+
+.slot {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: calc(var(--gap) / 2);
+}
+
+.bar {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent-fill);
+  transition:
+    height var(--spring-smooth),
+    opacity var(--spring-smooth);
+}
+
+.plot:has([data-picked]) .slot:not([data-picked]) .bar {
+  opacity: 0.4;
+}
+
+.tip {
+  --r: var(--r-sm);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 1;
+  display: grid;
+  padding: 8px 12px;
+  background: var(--bg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.14);
+  font-size: 13px;
+  line-height: 1.38;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--label-2);
+  pointer-events: none;
+}
+
+.tip strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--label);
+}
+
+.dates {
+  position: relative;
+  grid-column: 2;
+  height: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+
+.dates span {
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* pages and sources */
+
+.ranking {
+  margin-top: 36px;
+}
+
+.heading {
+  margin-bottom: 10px;
+  font-size: 19px;
+  line-height: 1.26;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.none {
+  color: var(--label-2);
+}
+
+.row {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: var(--r-xs);
+}
+
+.ranking li + li {
+  margin-top: 2px;
+}
+
+/* the bar sits behind the words */
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--accent-fill) 14%, var(--bg));
+  transition:
+    width var(--spring-smooth),
+    background-color var(--spring-smooth);
+}
+
+@media (hover: hover) {
+  a.row:hover .fill {
+    background: color-mix(in srgb, var(--accent-fill) 24%, var(--bg));
+  }
+}
+
+a.row:active .fill {
+  background: color-mix(in srgb, var(--accent-fill) 24%, var(--bg));
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  margin-left: 8px;
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+
+.count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  margin-top: 2px;
+}
+
+.more summary {
+  padding: 8px 12px;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.own {
+  margin-block: 44px 64px;
+}

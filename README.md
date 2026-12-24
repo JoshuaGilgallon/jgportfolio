@@ -43,6 +43,15 @@ see the design. None of it is actually real: delete it from the `/admin` dashboa
 - Input is validated with zod. URLs must be `https://` (or `mailto:` for
   links), and Markdown is rendered without using HTML.
 
+## Visitor stats
+
+`/admin/stats` shows views per page and where visits came from. A visit is
+counted by `POST /api/seen` as a daily total per page and source: no cookies,
+and no addresses, ids or browser details are stored. A page counts once per
+visit, and opening `/admin` in a browser stops that browser being counted
+until it's switched back on under Stats. Add `?ref=name` to a link to see
+visits from it by name.
+
 ## Deploying
 
 The site needs a Node server (`npm run build && npm start`) and a database

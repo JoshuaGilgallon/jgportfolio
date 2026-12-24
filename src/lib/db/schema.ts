@@ -1,4 +1,4 @@
-import { blob, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 const timestamps = {
   createdAt: integer("created_at", { mode: "timestamp" })
@@ -102,6 +102,21 @@ export const revisions = sqliteTable(
     savedAt: integer("saved_at", { mode: "timestamp" }).notNull(),
   },
   (t) => [index("revisions_entry").on(t.type, t.entryId)],
+);
+
+// page views, only ever as daily totals so there's nothing here about a person
+export const views = sqliteTable(
+  "views",
+  {
+    // yyyy-mm-dd in site.timeZone
+    day: text("day").notNull(),
+    path: text("path").notNull(),
+    // where a visit started from: a host, a ?ref= tag or "direct".
+    // empty when they came from another page here
+    source: text("source").notNull().default(""),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.path, t.source] })],
 );
 
 export type Post = typeof posts.$inferSelect;
