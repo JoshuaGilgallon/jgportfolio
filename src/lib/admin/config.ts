@@ -164,3 +164,7 @@ export type RevisionInfo = { id: number; title: string; words: number; savedAt: 
 export type RevisionText = { title: string; summary: string; body: string };
 
 export type MediaItem = { file: string; name: string; bytes: number };
+
+// id is the entry's own, it keeps it in the trash and after
+export type TrashItem = { type: ContentType; id: number; title: string; published: boolean; deleted: string };
+export type RestoreResult = { done?: string; error?: string };

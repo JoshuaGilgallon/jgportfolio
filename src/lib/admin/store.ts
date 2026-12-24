@@ -237,12 +237,14 @@ export async function listMedia(): Promise<MediaItem[]> {
   return db.select({ file, name, bytes }).from(schema.media).orderBy(desc(createdAt), desc(file));
 }
 
-// the titles of entries that show an image
+// the entries that show an image, by title. ones in the trash count, they may come back
 export async function mediaUses(file: string) {
+  const { title, data } = schema.trash;
+  const trashed = db.select({ title }).from(schema.trash).where(like(data, `%/media/${file}%`));
   const rows = await Promise.all(
     [schema.posts, schema.projects, schema.pages].map((table) =>
       db.select({ title: table.title }).from(table).where(like(table.body, `%/media/${file}%`)),
     ),
   );
-  return rows.flat().map((row) => row.title);
+  return [...rows.flat().map((row) => `“${row.title}”`), ...(await trashed).map((row) => `“${row.title}” in the trash`)];
 }

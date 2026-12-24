@@ -1,4 +1,4 @@
-import { blob, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 const timestamps = {
   createdAt: integer("created_at", { mode: "timestamp" })
@@ -102,6 +102,24 @@ export const revisions = sqliteTable(
     savedAt: integer("saved_at", { mode: "timestamp" }).notNull(),
   },
   (t) => [index("revisions_entry").on(t.type, t.entryId)],
+);
+
+// deleted entries, moved here whole so nothing that reads the tables above can show one.
+// their revisions stay put, entry ids are never reused
+export const trash = sqliteTable(
+  "trash",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    type: text("type").notNull(),
+    entryId: integer("entry_id").notNull(),
+    title: text("title").notNull(),
+    // the whole row
+    data: text("data", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    deletedAt: integer("deleted_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (t) => [uniqueIndex("trash_entry").on(t.type, t.entryId)],
 );
 
 export type Post = typeof posts.$inferSelect;
