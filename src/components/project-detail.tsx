@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getProject } from "@/lib/content";
+import { getProject, getShareLink } from "@/lib/content";
 import { coverOf } from "@/lib/cover";
 import { splitTags } from "@/lib/format";
 import a from "@/app/(site)/article.module.css";
@@ -10,6 +10,7 @@ import { Markdown } from "./markdown";
 import { ProjectCover } from "./project-cover";
 import { ProjectLogo } from "./project-logo";
 import { ScrollBox } from "./scroll-box";
+import { ShareButton } from "./share-button";
 
 // shared by the modal and the full page
 export async function ProjectDetail({ slug, inModal = false }: { slug: Promise<string>; inModal?: boolean }) {
@@ -17,6 +18,7 @@ export async function ProjectDetail({ slug, inModal = false }: { slug: Promise<s
   if (!project) notFound();
 
   const cover = coverOf(project);
+  const link = await getShareLink("projects", project);
   const tags = splitTags(project.tags);
   const Heading = inModal ? "h2" : "h1";
   const headerClass =
@@ -57,20 +59,19 @@ export async function ProjectDetail({ slug, inModal = false }: { slug: Promise<s
             {tags.length > 0 && <span>{tags.join(", ")}</span>}
           </p>
         )}
-        {(project.url || project.repoUrl) && (
-          <div className={a.actions}>
-            {project.url && (
-              <a href={project.url} className={`${a.button} ${a.primary}`}>
-                Visit <ArrowUpRight />
-              </a>
-            )}
-            {project.repoUrl && (
-              <a href={project.repoUrl} className={a.button}>
-                Source <ArrowUpRight />
-              </a>
-            )}
-          </div>
-        )}
+        <div className={a.actions}>
+          {project.url && (
+            <a href={project.url} className={`${a.button} ${a.primary}`}>
+              Visit <ArrowUpRight />
+            </a>
+          )}
+          {project.repoUrl && (
+            <a href={project.repoUrl} className={a.button}>
+              Source <ArrowUpRight />
+            </a>
+          )}
+          <ShareButton url={link} title={project.title} className={a.button} />
+        </div>
       </header>
       {project.body.trim() &&
         (inModal ? (

@@ -45,6 +45,14 @@ export function Check(props: IconProps) {
   );
 }
 
+export function Share(props: IconProps) {
+  return (
+    <svg {...base} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12 14.5V4M8.5 7.25 12 3.75l3.5 3.5M8.5 10.5h-1A1.5 1.5 0 0 0 6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" />
+    </svg>
+  );
+}
+
 export function GitHubGlyph(props: IconProps) {
   return (
     <svg {...base} fill="currentColor" {...props}>

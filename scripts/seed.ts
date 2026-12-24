@@ -2,6 +2,7 @@
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "../src/lib/db/schema";
+import { addMissingShortLinks } from "../src/lib/short-code";
 
 const client = createClient({
   url: process.env.DATABASE_URL ?? "file:./data/portfolio.db",
@@ -144,6 +145,8 @@ async function main() {
     { kind: "discord", label: "Discord", value: "your-handle", position: 2, published: true },
     { kind: "linkedin", label: "LinkedIn", value: "your-handle", href: "https://www.linkedin.com/", position: 3, published: true },
   ]);
+
+  await addMissingShortLinks(db);
 
   console.log("✓ Seeded demo content. Replace it from /admin before going live.");
 }
