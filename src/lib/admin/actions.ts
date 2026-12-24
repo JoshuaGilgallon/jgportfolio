@@ -19,6 +19,7 @@ import {
   type WrittenType,
 } from "./config";
 import { keepRevision, listMedia, mediaUses, nextPosition, ofEntry, parseEntry, tables } from "./store";
+import { getTrashed, moveToTrash } from "./trash";
 
 // server actions are public, so check the session and validate every arg
 
@@ -68,7 +69,10 @@ export async function saveEntry(
         .set({ ...(parsed.data as object), updatedAt: new Date() })
         .where(eq(table.id, id))
         .returning({ id: table.id });
-      if (result.length === 0) return { error: "This entry no longer exists." };
+      if (result.length === 0) {
+        const trashed = await getTrashed(type, id);
+        return { error: trashed ? "This is in the trash. Restore it, then save." : "This entry no longer exists." };
+      }
     }
   } catch (error) {
     if (isUniqueViolation(error)) {
@@ -88,11 +92,10 @@ export async function deleteEntry(rawType: ContentType, rawId: number) {
   const type = typeSchema.parse(rawType);
   const id = idSchema.parse(rawId);
   if (isFixed(type)) throw new Error("Set pages can’t be deleted.");
-  const table = tables[type];
-  await db.delete(table).where(eq(table.id, id));
-  await db.delete(schema.revisions).where(ofEntry(type, id));
+  await moveToTrash(type, id);
   updateTag(type);
-  redirect(`/admin/${type}`);
+  // the list offers to undo it
+  redirect(`/admin/${type}?trashed=${id}`);
 }
 
 export async function moveEntry(rawType: ContentType, rawId: number, direction: "up" | "down") {
@@ -158,7 +161,7 @@ export async function deleteMedia(rawFile: string): Promise<{ error?: string }> 
   await requireAdmin();
   const file = fileSchema.parse(rawFile);
   const uses = await mediaUses(file);
-  if (uses.length) return { error: `Still used in ${uses.map((title) => `“${title}”`).join(", ")}.` };
+  if (uses.length) return { error: `Still used in ${uses.join(", ")}.` };
   await db.delete(schema.media).where(eq(schema.media.file, file));
   return {};
 }

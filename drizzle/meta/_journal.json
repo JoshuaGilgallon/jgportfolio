@@ -36,6 +36,13 @@
       "when": 1798093251588,
       "tag": "0004_editor",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798099431325,
+      "tag": "0005_trash",
+      "breakpoints": true
     }
   ]
 }
