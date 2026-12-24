@@ -33,6 +33,7 @@ see the design. None of it is actually real: delete it from the `/admin` dashboa
 | `DATABASE_URL`        | `file:./data/portfolio.db` locally, `libsql://…` in prod.   |
 | `DATABASE_AUTH_TOKEN` | Only for remote libsql/Turso.                               |
 | `SITE_URL`            | Public origin   |
+| `R2_…`                | Optional, see [Backups](#backups).                          |
 
 ## Security
 
@@ -42,6 +43,35 @@ see the design. None of it is actually real: delete it from the `/admin` dashboa
 - `proxy.ts` redirects signed-out visitors away from `/admin` and onto the main site.
 - Input is validated with zod. URLs must be `https://` (or `mailto:` for
   links), and Markdown is rendered without using HTML.
+
+## Backups
+
+After every save, delete or reorder in `/admin`, the whole database (images and
+older versions included) is copied to a Cloudflare R2 bucket as a gzipped SQLite
+file. The save doesn't wait for it, and the admin's top bar shows how the last one went.
+
+1. Create an R2 bucket and leave public access off, since drafts are in the database.
+2. On the R2 overview page, next to API Tokens, choose Manage and create a token with **Object Read & Write** for that bucket only.
+3. Set these where the site runs, then restart it:
+
+| Variable               | Purpose                                                              |
+| ---------------------- | -------------------------------------------------------------------- |
+| `R2_ENDPOINT`          | `https://<account id>.r2.cloudflarestorage.com`, or the bucket's own regional one. |
+| `R2_BUCKET`            | The bucket's name.                                                   |
+| `R2_ACCESS_KEY_ID`     | From the token.                                                      |
+| `R2_SECRET_ACCESS_KEY` | From the token, only shown once.                                     |
+| `R2_PREFIX`            | Folder in the bucket, `portfolio` by default. Give each copy of the site its own, or they'll clear out each other's backups. |
+| `R2_KEEP`              | 30 by default: the latest 30 backups, plus the last one from each of the latest 30 days with any. Older ones are deleted. |
+
+To restore, run this where the site runs:
+
+```bash
+npm run db:restore              # lists the backups
+npm run db:restore -- latest    # or a name from the list
+```
+
+It replaces the whole database, after backing up what was there. Restart the site
+afterwards. `.env` isn't part of the backup, so keep a copy of that yourself.
 
 ## Deploying
 

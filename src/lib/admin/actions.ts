@@ -4,6 +4,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { backUpSoon } from "@/lib/backup";
 import { db, schema } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import {
@@ -79,6 +80,7 @@ export async function saveEntry(
   }
 
   updateTag(type);
+  backUpSoon();
   if (newId !== null) redirect(`/admin/${type}/${newId}`);
   return { ok: true, savedAt: Date.now() };
 }
@@ -92,6 +94,7 @@ export async function deleteEntry(rawType: ContentType, rawId: number) {
   await db.delete(table).where(eq(table.id, id));
   await db.delete(schema.revisions).where(ofEntry(type, id));
   updateTag(type);
+  backUpSoon();
   redirect(`/admin/${type}`);
 }
 
@@ -118,6 +121,7 @@ export async function moveEntry(rawType: ContentType, rawId: number, direction: 
     }
   });
   updateTag(type);
+  backUpSoon();
 }
 
 /* the writing editor */
