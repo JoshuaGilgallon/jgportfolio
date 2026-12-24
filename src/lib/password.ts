@@ -1,7 +1,8 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual, type ScryptOptions } from "node:crypto";
 
 // stored as scrypt:n:r:p:salt:hash, no $ so .env doesn't expand it
-const PARAMS = { N: 2 ** 15, r: 8, p: 1 } as const;
+// older hashes carry their own params, so they keep working when these change
+const PARAMS = { N: 2 ** 15, r: 8, p: 3 } as const;
 const KEY_LENGTH = 64;
 
 function scryptAsync(password: string, salt: Buffer, opts: ScryptOptions) {
