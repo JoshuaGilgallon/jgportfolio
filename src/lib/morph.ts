@@ -62,6 +62,12 @@ export class MorphAnimation {
     this.py.v = vy / morph.speed;
   }
 
+  // moves the whole flight, for when what it's measured against moves
+  carry(dy: number) {
+    this.py.x += dy;
+    this.py.target += dy;
+  }
+
   expand() {
     this.go(true);
   }

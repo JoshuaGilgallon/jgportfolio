@@ -21,7 +21,7 @@ type Mover = { x: Spring; y: Spring; fade: Spring; emerging: boolean; delay: num
 type Trail = { el: HTMLElement; dx: number; from: number; p: Spring; delay: number };
 type Layer = { el: HTMLElement; p: Spring };
 type Spot = { left: number; top: number; row: number; index: number };
-type Before = { grid: HTMLElement; cards: Map<HTMLElement, Spot>; height: number };
+type Before = { cards: Map<HTMLElement, Spot>; height: number };
 
 const cardsOf = (grid: HTMLElement) =>
   [...grid.children].filter(
@@ -35,14 +35,15 @@ class Stage {
   private movers = new Map<HTMLElement, Mover>();
   private trails: Trail[] = [];
   private layers: Layer[] = [];
-  private height: { grid: HTMLElement; s: Spring } | null = null;
+  // by grid, /projects has one for each year
+  private heights = new Map<HTMLElement, Spring>();
   private pitch = 1;
-  private before: Before | null = null;
+  private before = new Map<HTMLElement, Before>();
   private instant = false;
   private lifting = false;
   private emerging = new Set<HTMLElement>();
-  // grid with scroll anchoring off while it changes
-  private anchorless: HTMLElement | null = null;
+  // grids with scroll anchoring off while they change
+  private anchorless = new Set<HTMLElement>();
   private frame = 0;
   private last = 0;
 
@@ -96,13 +97,13 @@ class Stage {
     this.run();
   }
 
-  // grid before any changes this task, committed together in a microtask
+  // grids before any changes this task, committed together in a microtask
   private capture(grid: HTMLElement, instant: boolean) {
     this.instant ||= instant;
-    if (this.before) return;
+    if (this.before.has(grid)) return;
     // otherwise the page scrolls to follow whichever card it anchored to
     grid.style.overflowAnchor = "none";
-    this.anchorless = grid;
+    this.anchorless.add(grid);
     const cards = new Map<HTMLElement, Spot>();
     let index = 0;
     for (const el of cardsOf(grid)) {
@@ -115,9 +116,9 @@ class Stage {
         index: index++,
       });
     }
-    const height = this.height?.grid === grid ? this.height.s.x : grid.offsetHeight;
-    this.before = { grid, cards, height };
-    queueMicrotask(() => this.commit());
+    const height = this.heights.get(grid)?.x ?? grid.offsetHeight;
+    if (this.before.size === 0) queueMicrotask(() => this.commit());
+    this.before.set(grid, { cards, height });
   }
 
   private commit() {
@@ -125,13 +126,17 @@ class Stage {
     const instant = this.instant;
     const lead = this.lifting ? morph.shuffleLead : 0;
     const emerging = this.emerging;
-    this.before = null;
+    this.before = new Map();
     this.instant = false;
     this.lifting = false;
     this.emerging = new Set();
-    if (!before) return;
 
-    const { grid } = before;
+    for (const [grid, was] of before) this.reflow(grid, was, lead, emerging);
+    if (instant) this.settleAll();
+    this.run();
+  }
+
+  private reflow(grid: HTMLElement, before: Before, lead: number, emerging: Set<HTMLElement>) {
     grid.style.height = "";
     const cards = cardsOf(grid).filter((el) => !("lifted" in el.dataset));
     if (cards.length > 1 && cards[1].offsetTop === cards[0].offsetTop) {
@@ -179,14 +184,11 @@ class Stage {
     // the content below follows the grid's height
     const height = grid.offsetHeight;
     if (Math.abs(before.height - height) > 0.5) {
-      const s = this.height?.grid === grid ? this.height.s : new Spring(before.height);
+      const s = this.heights.get(grid) ?? new Spring(before.height);
       s.x = before.height;
       s.target = height;
-      this.height = { grid, s };
+      this.heights.set(grid, s);
     }
-
-    if (instant) this.settleAll();
-    this.run();
   }
 
   private leave(grid: HTMLElement, el: HTMLElement, was: Spot, dx: number, m: Mover) {
@@ -212,8 +214,8 @@ class Stage {
     for (const el of [...this.movers.keys()]) this.forget(el);
     for (const t of this.trails) t.el.remove();
     this.trails = [];
-    if (this.height) this.height.grid.style.height = "";
-    this.height = null;
+    for (const grid of this.heights.keys()) grid.style.height = "";
+    this.heights.clear();
   }
 
   private run() {
@@ -226,9 +228,9 @@ class Stage {
   }
 
   private rest() {
-    if (this.before || !this.anchorless) return;
-    this.anchorless.style.overflowAnchor = "";
-    this.anchorless = null;
+    if (this.before.size > 0) return;
+    for (const grid of this.anchorless) grid.style.overflowAnchor = "";
+    this.anchorless.clear();
   }
 
   private busy() {
@@ -237,7 +239,7 @@ class Stage {
       this.movers.size > 0 ||
       this.trails.length > 0 ||
       this.layers.length > 0 ||
-      this.height !== null
+      this.heights.size > 0
     );
   }
 
@@ -272,11 +274,11 @@ class Stage {
       return !gone;
     });
 
-    if (this.height) {
-      this.height.s.step(dt, morph.shuffle);
-      if (this.height.s.settled(0.1)) {
-        this.height.grid.style.height = "";
-        this.height = null;
+    for (const [grid, s] of this.heights) {
+      s.step(dt, morph.shuffle);
+      if (s.settled(0.1)) {
+        grid.style.height = "";
+        this.heights.delete(grid);
       }
     }
 
@@ -323,7 +325,7 @@ class Stage {
       l.el.style.filter = blur(p * RECEDE_BLUR);
     }
 
-    if (this.height) this.height.grid.style.height = `${this.height.s.x}px`;
+    for (const [grid, s] of this.heights) grid.style.height = `${s.x}px`;
   }
 }
 

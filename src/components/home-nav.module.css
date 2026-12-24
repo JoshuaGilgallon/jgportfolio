@@ -43,6 +43,12 @@
     opacity: 1;
     filter: none;
     transform: none;
+    /* not visibility: its easing starts on hidden, which blinked the button
+       for a frame as it took over from the closing sheet */
+    transition:
+      opacity var(--spring-smooth),
+      filter var(--spring-smooth),
+      transform var(--spring-smooth);
   }
 }
 

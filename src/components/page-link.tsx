@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { MorphAnimation, type Frame } from "@/lib/morph";
 import { ArrowUpRight, ChevronRight } from "./icons";
 import s from "./page-link.module.css";
@@ -55,8 +55,6 @@ export function PageLink({
     last: number;
   } | null>(null);
 
-  useEffect(() => () => cancelAnimationFrame(anim.current?.frame ?? 0), []);
-
   const draw = () => {
     const a = anim.current;
     if (!a || !card.current || !word.current || !details.current) return;
@@ -86,6 +84,18 @@ export function PageLink({
     for (const el of [card.current, word.current, details.current]) if (el) el.style.cssText = "";
     delete link.current?.dataset.active;
   };
+
+  // next keeps the page mounted but hidden after a click, so close the card on the way out
+  // or it's still open, and stuck, on the way back
+  useLayoutEffect(
+    () => () => {
+      cancelAnimationFrame(anim.current?.frame ?? 0);
+      anim.current = null;
+      delete link.current?.dataset.open;
+      rest();
+    },
+    [],
+  );
 
   const tick = (now: number) => {
     const a = anim.current;
