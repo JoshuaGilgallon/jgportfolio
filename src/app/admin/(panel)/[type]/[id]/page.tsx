@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EntryForm } from "@/components/admin/entry-form";
+import { Studio } from "@/components/editor/studio";
 import { deleteEntry, saveEntry } from "@/lib/admin/actions";
-import { contentTypes, isContentType } from "@/lib/admin/config";
-import { getEntry, toFormValues } from "@/lib/admin/store";
+import { contentTypes, isContentType, isWritten } from "@/lib/admin/config";
+import { getEntry, linkTargets, toFormValues } from "@/lib/admin/store";
 import { requireAdmin } from "@/lib/session";
 
 // fine to block, it's private
@@ -35,15 +36,16 @@ export default async function EditEntryPage({ params }: PageProps<"/admin/[type]
   const config = contentTypes[type];
   const fixed = "fixed" in config && config.fixed;
 
-  return (
-    <EntryForm
-      key={`${type}-${id}`}
-      type={type}
-      values={values}
-      action={saveEntry.bind(null, type, id)}
-      isNew={false}
-      onDelete={fixed ? undefined : deleteEntry.bind(null, type, id)}
-      publicHref={publicHref}
-    />
+  const form = {
+    values,
+    action: saveEntry.bind(null, type, id),
+    onDelete: fixed ? undefined : deleteEntry.bind(null, type, id),
+    publicHref,
+  };
+
+  return isWritten(type) ? (
+    <Studio key={`${type}-${id}`} type={type} id={id} targets={await linkTargets()} {...form} />
+  ) : (
+    <EntryForm key={`${type}-${id}`} type={type} isNew={false} {...form} />
   );
 }

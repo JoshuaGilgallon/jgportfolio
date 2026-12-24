@@ -150,3 +150,17 @@ export type SaveState = {
   error?: string;
   fieldErrors?: Record<string, string>;
 };
+
+// types with a markdown body open in the writing editor, the rest in a plain form
+export const writtenTypes = ["posts", "projects", "pages"] as const satisfies ContentType[];
+export type WrittenType = (typeof writtenTypes)[number];
+
+export const isWritten = (type: ContentType): type is WrittenType => (writtenTypes as readonly string[]).includes(type);
+
+// a page a slab can link to
+export type LinkTarget = { path: string; title: string; section: string; published: boolean };
+
+export type RevisionInfo = { id: number; title: string; words: number; savedAt: number };
+export type RevisionText = { title: string; summary: string; body: string };
+
+export type MediaItem = { file: string; name: string; bytes: number };

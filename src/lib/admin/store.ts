@@ -1,9 +1,9 @@
 import "server-only";
-import { asc, desc, eq, max } from "drizzle-orm";
+import { and, asc, desc, eq, like, max, notInArray } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/lib/db";
 import { isoDate, slugify } from "@/lib/format";
-import type { ContentType, EntryValues } from "./config";
+import type { ContentType, EntryValues, LinkTarget, MediaItem, WrittenType } from "./config";
 
 // no auth checks here, callers must do it
 
@@ -178,4 +178,71 @@ export function defaultValues(type: ContentType): EntryValues {
     default:
       return { published: false };
   }
+}
+
+/* history */
+
+const KEEP_REVISIONS = 50;
+
+type Written = { title: string; summary: string; body: string };
+
+// keeps what a save is about to replace, when it changes any of the writing
+export async function keepRevision(type: WrittenType, entryId: number, next: Written) {
+  const table = tables[type];
+  const [row] = await db
+    .select({ title: table.title, summary: table.summary, body: table.body, savedAt: table.updatedAt })
+    .from(table)
+    .where(eq(table.id, entryId))
+    .limit(1);
+  if (!row || (row.title === next.title && row.summary === next.summary && row.body === next.body)) return;
+  await db.insert(schema.revisions).values({ type, entryId, ...row });
+  const kept = db
+    .select({ id: schema.revisions.id })
+    .from(schema.revisions)
+    .where(ofEntry(type, entryId))
+    .orderBy(desc(schema.revisions.id))
+    .limit(KEEP_REVISIONS);
+  await db.delete(schema.revisions).where(and(ofEntry(type, entryId), notInArray(schema.revisions.id, kept)));
+}
+
+export const ofEntry = (type: ContentType, entryId: number) =>
+  and(eq(schema.revisions.type, type), eq(schema.revisions.entryId, entryId));
+
+/* slabs */
+
+// every page a slab can link to, drafts included since they may be published first
+export async function linkTargets(): Promise<LinkTarget[]> {
+  const [pages, projects, posts] = await Promise.all([listEntries("pages"), listEntries("projects"), listEntries("posts")]);
+  const targets = (rows: unknown[], section: string, base: string) =>
+    (rows as { slug: string; title: string; published: boolean }[]).map(({ slug, title, published }) => ({
+      path: `${base}/${slug}`,
+      title,
+      section,
+      published,
+    }));
+  return [
+    { path: "/", title: "Home", section: "Pages", published: true },
+    ...targets(pages, "Pages", ""),
+    { path: "/projects", title: "Projects", section: "Pages", published: true },
+    { path: "/writing", title: "Writing", section: "Pages", published: true },
+    ...targets(projects, "Projects", "/projects"),
+    ...targets(posts, "Writing", "/writing"),
+  ];
+}
+
+/* images */
+
+export async function listMedia(): Promise<MediaItem[]> {
+  const { file, name, bytes, createdAt } = schema.media;
+  return db.select({ file, name, bytes }).from(schema.media).orderBy(desc(createdAt), desc(file));
+}
+
+// the titles of entries that show an image
+export async function mediaUses(file: string) {
+  const rows = await Promise.all(
+    [schema.posts, schema.projects, schema.pages].map((table) =>
+      db.select({ title: table.title }).from(table).where(like(table.body, `%/media/${file}%`)),
+    ),
+  );
+  return rows.flat().map((row) => row.title);
 }

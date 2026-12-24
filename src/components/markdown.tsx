@@ -3,9 +3,11 @@ import { cacheLife, cacheTag } from "next/cache";
 import { MarkdownAsync } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { tags } from "@/lib/content";
+import { remarkBlocks } from "@/lib/markdown/remark-blocks";
 import { pagePath, sameTab, pagePaths, urlTransform } from "@/lib/page-links";
 import { pageTitles } from "@/lib/page-titles";
 import { PageLink } from "./page-link";
+import { proseBlocks } from "./prose-blocks";
 import s from "./prose.module.css";
 
 // raw html stays disabled
@@ -23,7 +25,7 @@ export async function Markdown({ children }: { children: string }) {
     <div className={s.prose} data-prose>
       <MarkdownAsync
         urlTransform={urlTransform}
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkBlocks]}
         rehypePlugins={[
           [
             rehypeShiki,
@@ -36,11 +38,7 @@ export async function Markdown({ children }: { children: string }) {
           ],
         ]}
         components={{
-          img: ({ src, alt = "", node, ...props }) => (
-            // unknown dimensions, so plain img
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={typeof src === "string" ? src : undefined} alt={alt} loading="lazy" decoding="async" className="sq" {...props} />
-          ),
+          ...proseBlocks,
           pre: ({ node, className, ...props }) => <pre className={`${className ?? ""} sq`} {...props} />,
           a: ({ node, href, children, ...props }) => {
             const path = pagePath(href);

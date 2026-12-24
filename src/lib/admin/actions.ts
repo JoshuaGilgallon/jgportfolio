@@ -4,14 +4,27 @@ import { asc, desc, eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { db, schema } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
-import { contentTypeKeys, contentTypes, type ContentType, type SaveState } from "./config";
-import { nextPosition, parseEntry, tables } from "./store";
+import {
+  contentTypeKeys,
+  contentTypes,
+  isWritten,
+  writtenTypes,
+  type ContentType,
+  type MediaItem,
+  type RevisionInfo,
+  type RevisionText,
+  type SaveState,
+  type WrittenType,
+} from "./config";
+import { keepRevision, listMedia, mediaUses, nextPosition, ofEntry, parseEntry, tables } from "./store";
 
 // server actions are public, so check the session and validate every arg
 
 const typeSchema = z.enum(contentTypeKeys as [ContentType, ...ContentType[]]);
+const writtenSchema = z.enum(writtenTypes);
+const fileSchema = z.string().regex(/^[a-z0-9]+-\d+x\d+\.[a-z]+$/);
 const idSchema = z.number().int().positive();
 
 const isFixed = (type: ContentType) => "fixed" in contentTypes[type] && contentTypes[type].fixed === true;
@@ -49,6 +62,7 @@ export async function saveEntry(
         .returning({ id: table.id });
       newId = row.id;
     } else {
+      if (isWritten(type)) await keepRevision(type, id, parsed.data as RevisionText);
       const result = await db
         .update(table)
         .set({ ...(parsed.data as object), updatedAt: new Date() })
@@ -76,6 +90,7 @@ export async function deleteEntry(rawType: ContentType, rawId: number) {
   if (isFixed(type)) throw new Error("Set pages can’t be deleted.");
   const table = tables[type];
   await db.delete(table).where(eq(table.id, id));
+  await db.delete(schema.revisions).where(ofEntry(type, id));
   updateTag(type);
   redirect(`/admin/${type}`);
 }
@@ -103,4 +118,47 @@ export async function moveEntry(rawType: ContentType, rawId: number, direction: 
     }
   });
   updateTag(type);
+}
+
+/* the writing editor */
+
+export async function listRevisions(rawType: WrittenType, rawId: number): Promise<RevisionInfo[]> {
+  await requireAdmin();
+  const { revisions } = schema;
+  const rows = await db
+    .select()
+    .from(revisions)
+    .where(ofEntry(writtenSchema.parse(rawType), idSchema.parse(rawId)))
+    .orderBy(desc(revisions.id));
+  return rows.map(({ id, title, body, savedAt }) => ({
+    id,
+    title,
+    words: body.split(/\s+/).filter(Boolean).length,
+    savedAt: savedAt.getTime(),
+  }));
+}
+
+export async function getRevision(rawId: number): Promise<RevisionText | null> {
+  await requireAdmin();
+  const { id, title, summary, body } = schema.revisions;
+  const [row] = await db
+    .select({ title, summary, body })
+    .from(schema.revisions)
+    .where(eq(id, idSchema.parse(rawId)))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function getMedia(): Promise<MediaItem[]> {
+  await requireAdmin();
+  return listMedia();
+}
+
+export async function deleteMedia(rawFile: string): Promise<{ error?: string }> {
+  await requireAdmin();
+  const file = fileSchema.parse(rawFile);
+  const uses = await mediaUses(file);
+  if (uses.length) return { error: `Still used in ${uses.map((title) => `“${title}”`).join(", ")}.` };
+  await db.delete(schema.media).where(eq(schema.media.file, file));
+  return {};
 }
