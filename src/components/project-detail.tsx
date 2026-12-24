@@ -18,7 +18,7 @@ export async function ProjectDetail({ slug, inModal = false }: { slug: Promise<s
   // body streams in after the header
   const body = (
     <Suspense fallback={<div className={a.bodyPending} />}>
-      <Markdown>{project.body}</Markdown>
+      <Markdown contents>{project.body}</Markdown>
     </Suspense>
   );
 
