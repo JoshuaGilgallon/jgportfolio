@@ -37,6 +37,22 @@
   font-weight: 600;
 }
 
+/* a failed backup needs the room on a phone */
+@media (max-width: 560px) {
+  .barInner:has([data-state="failed"]) .brand {
+    display: none;
+  }
+
+  .barInner:has([data-state="failed"]) .barActions {
+    margin-left: -7px;
+  }
+
+  .barInner:has([data-state="failed"]) .barLink {
+    padding-inline: 7px;
+    white-space: nowrap;
+  }
+}
+
 .barActions {
   display: flex;
   align-items: center;

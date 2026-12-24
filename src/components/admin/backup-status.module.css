@@ -1,0 +1,73 @@
+/* sits with the bar's other links, only a failure stands out */
+.button {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.button[data-state="failed"] {
+  color: var(--danger);
+}
+
+/* no room for it on a phone, so there it's only for a failure */
+@media (max-width: 560px) {
+  .button:not([data-state="failed"]) {
+    display: none;
+  }
+}
+
+.card {
+  --r: 16px;
+  position: fixed;
+  inset: calc(var(--nav-h) + 4px) auto auto 0;
+  width: 300px;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: var(--bg);
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 0.06),
+    0 16px 44px rgb(0 0 0 / 0.14);
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+
+.card p {
+  overflow-wrap: anywhere;
+}
+
+.card p + p {
+  margin-top: 8px;
+}
+
+.card code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--label);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.now {
+  height: 32px;
+  margin-top: 14px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition: opacity var(--spring-smooth);
+}
+
+.now:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

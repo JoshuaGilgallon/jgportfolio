@@ -4,6 +4,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { backUpSoon } from "@/lib/backup";
 import { db, schema } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { ensureShortLink, isShared } from "@/lib/short-links";
@@ -85,6 +86,7 @@ export async function saveEntry(
 
   if (isShared(type)) await ensureShortLink(type, newId ?? id!);
   updateTag(type);
+  backUpSoon();
   if (newId !== null) redirect(`/admin/${type}/${newId}`);
   return { ok: true, savedAt: Date.now() };
 }
@@ -96,6 +98,7 @@ export async function deleteEntry(rawType: ContentType, rawId: number) {
   if (isFixed(type)) throw new Error("Set pages can’t be deleted.");
   await moveToTrash(type, id);
   updateTag(type);
+  backUpSoon();
   // the list offers to undo it
   redirect(`/admin/${type}?trashed=${id}`);
 }
@@ -123,6 +126,7 @@ export async function moveEntry(rawType: ContentType, rawId: number, direction: 
     }
   });
   updateTag(type);
+  backUpSoon();
 }
 
 /* the writing editor */

@@ -2,6 +2,7 @@
 
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
+import { backUpSoon } from "@/lib/backup";
 import { requireAdmin } from "@/lib/session";
 import { contentTypeKeys, contentTypes, type ContentType, type RestoreResult } from "./config";
 import { deleteAllTrash, deleteFromTrash, restoreFromTrash } from "./trash";
@@ -28,6 +29,7 @@ export async function restoreEntry(rawType: ContentType, rawId: number): Promise
     return { error: "It isn’t in the trash any more." };
   }
   updateTag(type);
+  backUpSoon();
   const { title, slug } = restored;
   return {
     done: slug
@@ -39,11 +41,13 @@ export async function restoreEntry(rawType: ContentType, rawId: number): Promise
 export async function purgeEntry(rawType: ContentType, rawId: number) {
   await requireAdmin();
   await deleteFromTrash(typeSchema.parse(rawType), idSchema.parse(rawId));
+  backUpSoon();
   refresh();
 }
 
 export async function emptyTrash() {
   await requireAdmin();
   await deleteAllTrash();
+  backUpSoon();
   refresh();
 }

@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { BackupStatus } from "@/components/admin/backup-status";
 import { SkipOwnViews } from "@/components/admin/own-views";
 import { AdminTabs } from "@/components/admin/tabs";
 import { HapticTap } from "@/components/haptic-tap";
 import { ArrowUpRight } from "@/components/icons";
 import { logout } from "@/lib/admin/auth-actions";
 import { contentTypeKeys, contentTypes } from "@/lib/admin/config";
+import { backupStatus } from "@/lib/backup";
+import { requireAdmin } from "@/lib/session";
 import s from "@/components/admin/admin.module.css";
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +23,9 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
         <div className={`${s.page} ${s.barInner}`}>
           <span className={s.brand}>Admin</span>
           <div className={s.barActions}>
+            <Suspense>
+              <Backup />
+            </Suspense>
             <Link href="/admin/trash" className={s.barLink}>
               Trash
             </Link>
@@ -43,4 +49,9 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
       </div>
     </div>
   );
+}
+
+async function Backup() {
+  await requireAdmin();
+  return <BackupStatus initial={await backupStatus()} />;
 }
