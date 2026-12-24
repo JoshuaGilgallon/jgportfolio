@@ -56,6 +56,8 @@
   font-weight: 500;
   letter-spacing: 0;
   background: var(--fill);
+  /* over a cover image the text around it is white */
+  color: var(--label);
   transition: background-color var(--spring-smooth);
 }
 

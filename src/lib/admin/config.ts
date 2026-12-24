@@ -1,6 +1,6 @@
 // admin content types, shared by server and client
 
-export type FieldType = "text" | "textarea" | "markdown" | "url" | "date" | "toggle" | "select" | "languages";
+export type FieldType = "text" | "textarea" | "markdown" | "url" | "date" | "toggle" | "select" | "languages" | "cover";
 
 export type Field = {
   name: string;
@@ -56,6 +56,12 @@ export const contentTypes = {
         type: "url",
         placeholder: "https://…/logo.png",
         hint: "Link to a square image, shown in a squircle on the card. Leave empty for no logo.",
+      },
+      {
+        name: "cover",
+        label: "Cover image",
+        type: "cover",
+        hint: "Shown behind the logo and title when the project opens.",
       },
       {
         name: "featured",

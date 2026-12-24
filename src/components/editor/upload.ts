@@ -68,6 +68,17 @@ export async function uploadImage(file: File): Promise<string> {
 
 let nextId = 0;
 
+// for images outside the text. counted with the others, so saving waits for it
+export async function uploadAlone(file: File): Promise<string> {
+  const id = `upload-${Date.now()}-${nextId++}`;
+  change(id, { preview: "" });
+  try {
+    return await uploadImage(file);
+  } finally {
+    change(id, null);
+  }
+}
+
 export function insertUploads(editor: Editor, files: File[], at?: number) {
   const started = files.map((file) => ({ file, id: `upload-${Date.now()}-${nextId++}` }));
   for (const { file, id } of started) change(id, { preview: URL.createObjectURL(file) });

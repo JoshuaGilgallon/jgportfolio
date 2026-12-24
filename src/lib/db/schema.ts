@@ -33,6 +33,8 @@ export const projects = sqliteTable("projects", {
   repoUrl: text("repo_url").notNull().default(""),
   // link to the card's logo image, drawn in a squircle. empty uses the built in marks
   logoUrl: text("logo_url").notNull().default(""),
+  // json { on, url, x, y }, empty for none. read it with coverOf in lib/cover.ts
+  cover: text("cover").notNull().default(""),
   // shown on the home page, every published project is on /projects
   featured: integer("featured", { mode: "boolean" }).notNull().default(false),
   position: integer("position").notNull().default(0),
