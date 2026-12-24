@@ -18,11 +18,6 @@
   pointer-events: none;
 }
 
-/* only the line the cursor's on says what to do */
-.editing :global(.tiptap p.is-empty:not(.is-editor-empty, .has-focus):not(.is-current))::before {
-  content: none;
-}
-
 .editing :global(.tiptap .ProseMirror-gapcursor) {
   display: none;
   position: absolute;
