@@ -1,7 +1,8 @@
 import "server-only";
-import { and, asc, desc, eq, like, max, notInArray } from "drizzle-orm";
+import { and, asc, desc, eq, like, max, notInArray, or } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/lib/db";
+import { parseCover, writeCover } from "@/lib/cover";
 import { isoDate, slugify } from "@/lib/format";
 import type { ContentType, EntryValues, LinkTarget, MediaItem, WrittenType } from "./config";
 
@@ -52,6 +53,11 @@ const languages = z
       .max(30, "Keep it under 30 languages."),
   )
   .transform((v) => JSON.stringify(v));
+// one json field from the cover editor. anything it wouldn't write reads as no cover
+const cover = z
+  .string()
+  .max(500)
+  .transform((v) => writeCover(parseCover(v)));
 const linkUrl = z
   .string()
   .trim()
@@ -87,6 +93,7 @@ const validators = {
     url: webUrl,
     repoUrl: webUrl,
     logoUrl: imageUrl,
+    cover,
     featured: flag,
     body: text(200_000),
     published: flag,
@@ -239,12 +246,13 @@ export async function listMedia(): Promise<MediaItem[]> {
 
 // the entries that show an image, by title. ones in the trash count, they may come back
 export async function mediaUses(file: string) {
-  const { title, data } = schema.trash;
-  const trashed = db.select({ title }).from(schema.trash).where(like(data, `%/media/${file}%`));
-  const rows = await Promise.all(
-    [schema.posts, schema.projects, schema.pages].map((table) =>
-      db.select({ title: table.title }).from(table).where(like(table.body, `%/media/${file}%`)),
-    ),
-  );
-  return [...rows.flat().map((row) => `“${row.title}”`), ...(await trashed).map((row) => `“${row.title}” in the trash`)];
+  const shown = `%/media/${file}%`;
+  const { posts, projects, pages, trash } = schema;
+  const [trashed, ...rows] = await Promise.all([
+    db.select({ title: trash.title }).from(trash).where(like(trash.data, shown)),
+    db.select({ title: posts.title }).from(posts).where(like(posts.body, shown)),
+    db.select({ title: projects.title }).from(projects).where(or(like(projects.body, shown), like(projects.cover, shown))),
+    db.select({ title: pages.title }).from(pages).where(like(pages.body, shown)),
+  ]);
+  return [...rows.flat().map((row) => `“${row.title}”`), ...trashed.map((row) => `“${row.title}” in the trash`)];
 }

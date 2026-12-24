@@ -40,13 +40,14 @@
 .scroll {
   /* for full bleed content */
   --gutter: clamp(24px, 7vw, 64px);
+  --above: clamp(32px, 7vw, 64px);
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   /* custom scrollbar instead */
   scrollbar-width: none;
-  padding: clamp(32px, 7vw, 64px) var(--gutter) clamp(40px, 7vw, 64px);
+  padding: var(--above) var(--gutter) clamp(40px, 7vw, 64px);
 }
 
 .scroll::-webkit-scrollbar {
@@ -135,6 +136,13 @@
 
   .dialog:not([data-side]) header[data-box] > :first-child {
     text-box: trim-start cap alphabetic;
+  }
+
+  /* a cover image fills the box, with extra room above the text (project-cover.module.css) */
+  .dialog:not([data-side]) header[data-cover] {
+    --cover-top: var(--gutter);
+    margin: 0;
+    padding-top: calc(var(--gutter) + var(--room));
   }
 
   /* with no links, the meta line ends it: trim its items to the baseline to match */
@@ -251,7 +259,8 @@
 
 .dialog[data-side] .scroll {
   --gutter: 48px;
-  padding: 52px var(--gutter) 56px;
+  --above: 52px;
+  padding: var(--above) var(--gutter) 56px;
 }
 
 /* narrower than the modal, wrap code so none of it hides sideways */

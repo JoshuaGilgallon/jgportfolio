@@ -1,0 +1,85 @@
+/* an open project's header with a cover image: the image fills it, the text goes white
+   and there's extra room above for the image to show. without a cover none of this applies */
+.header {
+  /* the extra height. less on short windows, where the write-up needs it more */
+  --room: clamp(48px, 14dvh, 120px);
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  corner-shape: inherit;
+  /* keeps the text readable until the image is in */
+  background: #48484a;
+}
+
+/* the whole header, not a cell of the grid it has with a logo */
+.header > .cover {
+  grid-area: auto;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* eased in down to the title, which starts at --text. past there it's dark enough
+   to read the text over a white image */
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  --text: calc(var(--room) + var(--cover-top));
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0),
+    rgb(0 0 0 / 0.05) calc(var(--text) * 0.25),
+    rgb(0 0 0 / 0.17) calc(var(--text) * 0.5),
+    rgb(0 0 0 / 0.33) calc(var(--text) * 0.75),
+    rgb(0 0 0 / 0.47) var(--text),
+    rgb(0 0 0 / 0.58) calc(var(--text) + 48px),
+    rgb(0 0 0 / 0.64)
+  );
+}
+
+.header > p {
+  color: rgb(255 255 255 / 0.92);
+}
+
+.header a:focus-visible {
+  outline-color: #fff;
+}
+
+/* the full page: a box of its own in the column */
+.page {
+  --r: 30px;
+  --cover-top: clamp(24px, 5vw, 40px);
+  margin-top: 24px;
+  padding: calc(var(--cover-top) + var(--room)) var(--cover-top) var(--cover-top);
+}
+
+/* phones and the side pane: edge to edge at the top of what scrolls.
+   --above and --gutter are the scroller's padding, see modal.module.css */
+.header[data-box] {
+  --cover-top: var(--above);
+  margin: calc(var(--above) * -1) calc(var(--gutter) * -1) 0;
+  padding: calc(var(--above) + var(--room)) var(--gutter) min(var(--gutter), 40px);
+}
+
+/* its edge replaces the divider */
+.header.page + * {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.header + [data-scroll-box] {
+  margin-top: 0;
+  border-top: 0;
+}

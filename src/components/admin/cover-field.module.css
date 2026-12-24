@@ -1,0 +1,101 @@
+/* the same box as a switch, which opens to hold the image */
+.wrap {
+  --r: var(--r-md);
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--fill);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.body {
+  --r: var(--r-sm);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  transition: box-shadow var(--spring-smooth);
+}
+
+.body[data-over] {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+/* the whole image, uncropped, so the point can go anywhere on it */
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--fill-strong);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.frame img {
+  max-height: 240px;
+  min-height: 40px;
+}
+
+.point {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  padding: 0;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.2);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.3),
+    0 2px 8px rgb(0 0 0 / 0.35);
+  cursor: grab;
+}
+
+.point:active {
+  cursor: grabbing;
+}
+
+.note {
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--label-3);
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pill {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color var(--spring-smooth);
+}
+
+@media (hover: hover) {
+  .pill:hover:not(:disabled) {
+    background: var(--fill-strong);
+  }
+}
+
+.pill:active:not(:disabled) {
+  background: var(--fill-strong);
+}
+
+.pill:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
