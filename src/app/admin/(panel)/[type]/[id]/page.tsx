@@ -6,6 +6,7 @@ import { deleteEntry, saveEntry } from "@/lib/admin/actions";
 import { contentTypes, isContentType, isWritten } from "@/lib/admin/config";
 import { getEntry, linkTargets, toFormValues } from "@/lib/admin/store";
 import { requireAdmin } from "@/lib/session";
+import { isShared, shareLink } from "@/lib/short-links";
 
 // fine to block, it's private
 export const instant = false;
@@ -41,6 +42,7 @@ export default async function EditEntryPage({ params }: PageProps<"/admin/[type]
     action: saveEntry.bind(null, type, id),
     onDelete: fixed ? undefined : deleteEntry.bind(null, type, id),
     publicHref,
+    shareLink: isShared(type) ? await shareLink(type, id) : undefined,
   };
 
   return isWritten(type) ? (

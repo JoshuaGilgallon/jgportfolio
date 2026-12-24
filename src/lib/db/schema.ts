@@ -124,6 +124,19 @@ export const trash = sqliteTable(
   (t) => [uniqueIndex("trash_entry").on(t.type, t.entryId)],
 );
 
+// short share links, joshuagilgallon.com/xxxx. a row outlives its entry, so an old link
+// can never start pointing at something else
+export const shortLinks = sqliteTable(
+  "short_links",
+  {
+    code: text("code").primaryKey(),
+    type: text("type", { enum: ["posts", "projects"] }).notNull(),
+    entryId: integer("entry_id").notNull(),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [uniqueIndex("short_links_entry").on(t.type, t.entryId)],
+);
+
 export type Post = typeof posts.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type Publication = typeof publications.$inferSelect;

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, schema } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
+import { ensureShortLink, isShared } from "@/lib/short-links";
 import {
   contentTypeKeys,
   contentTypes,
@@ -82,6 +83,7 @@ export async function saveEntry(
     return { error: "Couldn’t save. Try again." };
   }
 
+  if (isShared(type)) await ensureShortLink(type, newId ?? id!);
   updateTag(type);
   if (newId !== null) redirect(`/admin/${type}/${newId}`);
   return { ok: true, savedAt: Date.now() };

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ProjectDetail } from "@/components/project-detail";
 import { TextLink } from "@/components/text-link";
 import { getProject, getProjects } from "@/lib/content";
+import { entryMetadata } from "@/lib/link-preview";
 import a from "../../article.module.css";
 
 // full page version, for direct visits and refreshes
@@ -17,11 +18,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const project = await getProject((await params).slug);
   if (!project) return {};
-  return {
-    title: project.title,
-    description: project.summary || undefined,
-    alternates: { canonical: `/projects/${project.slug}` },
-  };
+  return entryMetadata("projects", project);
 }
 
 export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {

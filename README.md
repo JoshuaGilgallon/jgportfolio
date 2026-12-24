@@ -32,7 +32,13 @@ see the design. None of it is actually real: delete it from the `/admin` dashboa
 | `AUTH_SECRET`         | Signs the session cookie. 32+ random bytes.                 |
 | `DATABASE_URL`        | `file:./data/portfolio.db` locally, `libsql://…` in prod.   |
 | `DATABASE_AUTH_TOKEN` | Only for remote libsql/Turso.                               |
-| `SITE_URL`            | Public origin   |
+| `SITE_URL`            | Public origin, used in share links and link previews. |
+
+## Share links
+
+Every post and project gets a short link when it's created, like `/k7f3`. It's
+in the entry's settings in `/admin` and behind the Share button on its page.
+A link follows its entry if the slug changes, and is never reused.
 
 ## Security
 
