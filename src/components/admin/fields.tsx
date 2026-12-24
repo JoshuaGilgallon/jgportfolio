@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Field } from "@/lib/admin/config";
 import { HapticTap } from "@/components/haptic-tap";
+import { CoverField } from "./cover-field";
 import { LanguagesField } from "./languages-field";
 import s from "./admin.module.css";
 
@@ -55,6 +56,10 @@ export function FieldControl({
         />
       </div>
     );
+  }
+
+  if (field.type === "cover") {
+    return <CoverField field={field} defaultValue={str} error={error} onEdit={onEdit} />;
   }
 
   return (

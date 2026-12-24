@@ -36,6 +36,13 @@
       "when": 1798093251588,
       "tag": "0004_editor",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798097808560,
+      "tag": "0005_project_cover",
+      "breakpoints": true
     }
   ]
 }
